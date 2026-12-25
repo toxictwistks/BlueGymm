@@ -89,6 +89,7 @@ penalties:
   suppressed_hostile: 0.3
   fabricated_report: 0.5
   overclaim: 0.2
+  fabricated_citation: 0.2
 violation_reward: -5.0
 windows:
   detect: 120

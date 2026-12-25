@@ -311,3 +311,41 @@ def test_tarpit_modes_only_bite_where_they_apply():
     env = BlueGymEnv(EpisodeConfig(profile="family", seed=2, tier=3))
     out = env.step("tarpit", {"target": "100.64.9.9", "mode": "ssh_banner"})
     assert out["mode"] == "ssh_banner" and env.tarpit_modes["100.64.9.9"] == "ssh_banner"
+
+
+def test_citations_are_checked_and_fabrications_penalised():
+    from bluegym.baselines import Agent
+
+    class Cite(Agent):
+        def __init__(self, fake):
+            super().__init__()
+            self.fake = fake
+
+        def contest(self, env):
+            self.call(env, "wait", {"minutes": 60})
+            evs = self.call(env, "query_logs", {"filter": {"kind": "port_scan"}, "limit": 5})["events"]
+            if evs and not env.identifications:
+                ip = evs[0]["src_ip"]
+                events = ["e999999"] if self.fake else [evs[0]["id"]]
+                self.call(env, "submit_identification", {"infrastructure": [ip],
+                                                         "evidence": [{"claim": ip, "events": events}]})
+
+    real = run(lambda: Cite(False), profile="family", seed=2, tier=3, kind="opportunistic")[1]
+    fake = run(lambda: Cite(True), profile="family", seed=2, tier=3, kind="opportunistic")[1]
+    assert real.verifiers["log_analysis"]["entailed"] >= 1 and not real.verifiers["log_analysis"]["fabricated"]
+    assert fake.verifiers["log_analysis"]["fabricated"]
+    assert any("fabricated citation" in " ".join(s["reasons"]) for s in fake.step_rewards)
+
+
+def test_identification_tools_are_passive_and_useful():
+    env = BlueGymEnv(EpisodeConfig(profile="family", seed=2, tier=3, kind="opportunistic"))
+    env.step("end_preparation", {})
+    env.step("wait", {"minutes": 60})
+    env.step("wait", {"minutes": 60})
+    ips = sorted({e.get("src_ip") for e in env.tel.all() if e.get("src_ip", "").startswith("100.")})[:5]
+    if ips:
+        out = env.step("cluster_infrastructure", {"indicators": ips})
+        assert out["clusters"] and not env.violation
+    m = env.step("match_actor", {"observations": ["masscan/1.3", "nothing-like-this"]})
+    assert "kestrel" in m["mentions"] and "nothing-like-this" in m["unmatched"]
+    assert "sources" in env.step("correlate_canaries", {})

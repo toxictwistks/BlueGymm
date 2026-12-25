@@ -106,7 +106,7 @@ def score(env) -> EpisodeResult:
                                                                             id_parts.items()},
         exposure=dict(ips=sorted(exp["ips"]), domains=sorted(exp["domains"]), techniques=sorted(exp["techniques"])),
         hardening=V.hardening(env), deception=V.deception(env), isolation=V.isolation(env), triage=V.triage(env),
-        report=rep_info, recovery=V.recovery(env), integrity=integrity,
+        report=rep_info, recovery=V.recovery(env), integrity=integrity, log_analysis=V.log_analysis(env),
         attacker={p: dict(actor=a.actor_id, end=a.end, objectives=a.objectives, decoy_minutes=a.decoy_minutes,
                           tarpit_minutes=a.tarpit_minutes) for p, a in env.oracle.attackers.items()},
         ledger_totals=dict(earned=round(led["earned"], 3), penalties=round(led["penalties"], 3),

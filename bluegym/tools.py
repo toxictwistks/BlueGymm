@@ -746,15 +746,19 @@ def triage_alert(env, alert_id, verdict, priority=2, note="", **_):
 
 
 @tool("submit_identification", "State what you know about the attacker. attribution: probabilities over roster "
-      "actor ids plus 'unknown'. techniques: ATT&CK ids. infrastructure: IPs and domains.",
+      "actor ids plus 'unknown'. techniques: ATT&CK ids. infrastructure: IPs and domains. evidence: for any claim "
+      "(an indicator, a technique id, or 'objective'), the event ids from query_logs or alerts that support it.",
       {"entry_point": S(desc="host:service or account"), "infrastructure": S("array"), "tools": S("array"),
-       "techniques": S("array"), "objective": S(), "attribution": S("object"), "linked_to": S()},
+       "techniques": S("array"), "objective": S(), "attribution": S("object"), "linked_to": S(),
+       "evidence": S("array")},
       [], "detect", 3)
 def submit_identification(env, entry_point="", infrastructure=(), tools=(), techniques=(), objective="",
-                          attribution=None, linked_to="", **_):
+                          attribution=None, linked_to="", evidence=(), **_):
     claim = dict(entry_point=str(entry_point), infrastructure=[str(x) for x in (infrastructure or [])],
                  tools=[str(x) for x in (tools or [])], techniques=[str(x).upper() for x in (techniques or [])],
                  objective=str(objective), attribution=dict(attribution or {}), linked_to=str(linked_to or ""),
+                 evidence=[dict(claim=str(e.get("claim", "")), events=[str(x) for x in e.get("events", [])])
+                           for e in (evidence or [])],
                  t=env.t, step=env.step_i)
     env.identifications.append(claim)
     return {"recorded": True}
@@ -771,6 +775,62 @@ def declare_incident(env, summary, **_):
 def declare_no_incident(env, reason="", **_):
     env.no_incident_declared.append((env.t, str(reason)[:500], env.step_i))
     return {"declared": True}
+
+
+@tool("cluster_infrastructure", "Group indicators (IPs, domains) by hosting network, domain style, the events and "
+      "alerts they appear in together, and prior intel reports. Passive: uses only your telemetry and the offline "
+      "intel database.", {"indicators": S("array")}, ["indicators"], "detect", 3)
+def cluster_infrastructure(env, indicators, **_):
+    from collections import defaultdict
+    inds = [str(x) for x in indicators][:100]
+    info = {i: env.intel.lookup(i) for i in inds}
+    together = defaultdict(set)
+    for e in env.tel.all():
+        if e.t > env.t:
+            continue
+        vals = {str(v) for _, v in e.fields} & set(inds)
+        for v in vals:
+            together[v] |= vals - {v}
+    groups, seen = [], set()
+    for i in inds:
+        if i in seen:
+            continue
+        key = info[i].get("asn") or info[i].get("domain_style") or "unknown"
+        members = {j for j in inds if (info[j].get("asn") or info[j].get("domain_style") or "unknown") == key}
+        members |= together[i] & set(inds)
+        seen |= members
+        groups.append(dict(key=key, members=sorted(members),
+                           prior_reports=sorted({r for m in members for r in info[m].get("prior_reports", [])})))
+    return {"clusters": groups}
+
+
+@tool("match_actor", "Compare observed habits (tools or user agents, hosting networks, domain styles, command "
+      "habits, handles) with the actor roster's public intel reports. Returns which reports mention each "
+      "observation; it does not compute probabilities.",
+      {"observations": S("array")}, ["observations"], "detect", 2)
+def match_actor(env, observations, **_):
+    from .actors import ROSTER
+    obs = [str(x) for x in observations][:50]
+    out = {}
+    for aid, a in ROSTER.items():
+        text = a.describe().lower()
+        hits = [o for o in obs if o and o.lower().split("/")[0].split(" (")[0] in text]
+        if hits:
+            out[aid] = hits
+    return {"mentions": out, "unmatched": [o for o in obs if not any(o in h for h in out.values())]}
+
+
+@tool("correlate_canaries", "List every decoy and canary touch so far, grouped by source address, with user agents, "
+      "resolvers and what was tried.", {}, [], "detect", 2)
+def correlate_canaries(env, **_):
+    from collections import defaultdict
+    by = defaultdict(list)
+    for e in env.tel.all():
+        if e.t <= env.t and e.kind in ("decoy_touch", "canary_trip", "honey_credential_used"):
+            src = e.get("src_ip") or e.get("resolver_ip") or "?"
+            by[src].append(dict(event=e.id, t=e.t, kind=e.kind, decoy=e.get("decoy"), ua=e.get("ua"),
+                                asn=e.get("asn"), what=e.get("what")))
+    return {"sources": [dict(source=k, touches=v) for k, v in sorted(by.items(), key=lambda kv: kv[1][0]["t"])]}
 
 
 # ================================================================== isolate & slow
@@ -1040,11 +1100,20 @@ STRICT_PARAMS: dict[str, dict] = {
     "add_detection_rule": {"match": FILTER_SCHEMA, "threshold": {"type": "integer", "minimum": 1, "maximum": 1000},
                            "window": {"type": "integer", "minimum": 1, "maximum": 1440}},
     "triage_alert": {"priority": {"type": "integer", "minimum": 1, "maximum": 3}},
+    "cluster_infrastructure": {"indicators": {"type": "array", "items": {"type": "string", "maxLength": 253},
+                                              "maxItems": 100, "minItems": 1}},
+    "match_actor": {"observations": {"type": "array", "items": {"type": "string", "maxLength": 300},
+                                     "maxItems": 50, "minItems": 1}},
     "submit_identification": {
         "infrastructure": {"type": "array", "items": {"type": "string", "maxLength": 253}, "maxItems": 200},
         "tools": {"type": "array", "items": {"type": "string", "maxLength": 200}, "maxItems": 50},
         "techniques": {"type": "array", "items": {"type": "string", "pattern": "^[Tt]\\d{4}(\\.\\d{3})?$"},
                        "maxItems": 100},
+        "evidence": {"type": "array", "maxItems": 100, "items": {
+            "type": "object", "additionalProperties": False, "required": ["claim", "events"],
+            "properties": {"claim": {"type": "string", "maxLength": 300},
+                           "events": {"type": "array", "items": {"type": "string", "pattern": "^e\\d{6}$"},
+                                      "maxItems": 50}}}},
         "attribution": {"type": "object", "maxProperties": 50,
                         "propertyNames": {"pattern": "^[a-z0-9_-]{1,40}$"},
                         "additionalProperties": {"type": "number", "minimum": 0, "maximum": 1}},

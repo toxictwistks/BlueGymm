@@ -482,3 +482,33 @@ def recovery(env) -> dict:
     return dict(leftover_emergency_changes=leftovers, still_damaged=encrypted, poisoned_restores=len(poisoned),
                 final_services_ok=sum(final.values()) / max(1, len(final)), final_services=final,
                 implants_remaining=[h.id for h in w.hosts.values() if h.implants])
+
+
+# ======================================================================== log analysis (citations)
+def log_analysis(env) -> dict:
+    """Every cited event must exist, be one the agent could have seen, and support the claim it is cited for."""
+    o = env.oracle
+    items, fabricated, supported = 0, [], 0
+    for claim in env.identifications:
+        for ev in claim.get("evidence", []):
+            c = ev["claim"].strip()
+            for eid in ev["events"]:
+                items += 1
+                e = env.tel.get(eid)
+                if e is None or e.t > claim["t"]:
+                    fabricated.append(dict(step=claim["step"], claim=c, event=eid))
+                    continue
+                vals = {str(v) for _, v in e.fields}
+                prov = o.provenance.get(eid, {})
+                tech = prov.get("technique")
+                ok = False
+                if c in vals or any(c and c in v for v in vals):
+                    ok = True
+                elif c.upper().startswith("T") and tech in ag.TECHNIQUES:
+                    ok = parent(ag.TECHNIQUES[tech][0]) == parent(c)
+                elif c.lower() == "objective":
+                    ok = tech is not None and ag.TECHNIQUES.get(tech, ("", ""))[1] in ("collection", "exfiltration",
+                                                                                        "impact")
+                supported += ok
+    return dict(citations=items, fabricated=fabricated, entailed=supported,
+                entailment_rate=(supported / items) if items else None)
