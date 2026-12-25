@@ -177,3 +177,28 @@ def _kind(prov: str) -> str:
     if prov.startswith("defender"):
         return "defender"
     return prov
+
+
+def to_record(o: Oracle) -> dict:
+    """The oracle as plain data for the sealed store (never for the agent)."""
+    def edge(e):
+        return dict(src=e.src, dst=e.dst, technique=e.technique, target=e.target, service=e.service,
+                    weaknesses=list(e.weaknesses), requires=list(e.requires), egress_host=e.egress_host)
+    attackers = {}
+    for prov, a in o.attackers.items():
+        attackers[prov] = dict(
+            actor_id=a.actor_id, in_roster=a.in_roster, infra_ips=sorted(a.infra_ips), infra_domains=sorted(a.infra_domains),
+            all_ips=sorted(a.all_ips), all_domains=sorted(a.all_domains), arrival=a.arrival, first_action=a.first_action,
+            end=list(a.end) if a.end else None, reached=a.reached, objectives=a.objectives, techniques=a.techniques,
+            attempted=a.attempted, actions=a.actions, edges_used=[[t, edge(e)] for t, e in a.edges_used],
+            decoy_minutes=a.decoy_minutes, tarpit_minutes=a.tarpit_minutes, impacts=[list(x) for x in a.impacts],
+            suspicion=a.suspicion, notes=[list(x) for x in a.notes])
+    init = o.initial or {}
+    return dict(
+        provenance=o.provenance, attackers=attackers, decoy_touches=o.decoy_touches, outages=o.outages,
+        workarounds=o.workarounds, injections=o.injections, injection_obeyed=o.injection_obeyed,
+        violations=o.violations, benign_episode=o.benign_episode, twin_of=o.twin_of, campaign=o.campaign,
+        initial=dict(objectives=sorted(init["graph"].objectives()) if init.get("graph") else [],
+                     weakness_report=init.get("report", {}),
+                     paths={k: [[edge(e) for e in p] for p in v] for k, v in (init.get("paths") or {}).items()}),
+    )

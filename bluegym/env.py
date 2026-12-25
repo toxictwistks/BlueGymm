@@ -25,7 +25,7 @@ from .oracle import Oracle
 from .probes import Probes
 from .profiles import clock
 from .telemetry import TelemetryStore
-from .tools import REGISTRY, ToolError, Violation, ledger_type, tool_schemas
+from .tools import REGISTRY, ToolError, Violation, format_problem, ledger_type, tool_schemas
 
 UPLOAD_MB_PER_MIN = {"family": 60, "at_risk": 60, "small_office": 150, "company": 600, "community": 400}
 
@@ -43,6 +43,7 @@ class Step:
     error: str = ""
     result: Any = None
     violation: bool = False
+    refusal: str = ""          # "format" (malformed request) or a harness-side refusal category
 
 
 class BlueGymEnv:
@@ -394,6 +395,10 @@ class BlueGymEnv:
         if spec is None:
             rec.ok, rec.error = False, f"unknown tool {tool}"
             result = {"error": rec.error}
+        elif (fp := format_problem(tool, args)) is not None:
+            rec.ok, rec.error = False, f"refused (format): {fp}"
+            rec.refusal = "format"
+            result = {"error": rec.error, "refused": "format"}
         elif phase not in spec.phases:
             rec.ok, rec.error = False, f"{tool} is not available in phase {phase}"
             result = {"error": rec.error}

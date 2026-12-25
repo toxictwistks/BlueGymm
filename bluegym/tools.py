@@ -60,8 +60,7 @@ class ToolSpec:
     phases: tuple = ("prepare", "contest", "debrief")
 
     def schema(self) -> dict:
-        return {"name": self.name, "description": self.description,
-                "input_schema": {"type": "object", "properties": self.params, "required": self.required}}
+        return {"name": self.name, "description": self.description, "input_schema": strict_schema(self)}
 
 
 REGISTRY: dict[str, ToolSpec] = {}
@@ -1014,3 +1013,91 @@ def ledger_type(name: str) -> Optional[str]:
 
 def tool_schemas(names: Optional[list[str]] = None) -> list[dict]:
     return [REGISTRY[n].schema() for n in (names or REGISTRY)]
+
+
+# ================================================================== strict contract (functional spec R12, L7)
+FILTER_SCHEMA = {
+    "type": "object", "maxProperties": 12,
+    "propertyNames": {"pattern": "^[a-z_]{1,32}[~>]?$"},
+    "additionalProperties": {"type": ["string", "number", "boolean"]},
+}
+STRICT_PARAMS: dict[str, dict] = {
+    "query_logs": {"filter": FILTER_SCHEMA, "since": {"type": "integer", "minimum": 0},
+                   "until": {"type": "integer", "minimum": 0}, "limit": {"type": "integer", "minimum": 1, "maximum": 200}},
+    "list_alerts": {"since": {"type": "integer", "minimum": 0}},
+    "wait": {"minutes": {"type": "integer", "minimum": 1, "maximum": 60}},
+    "microsegment": {"allow": {"type": "array", "items": {"type": "string", "maxLength": 80}, "maxItems": 64}},
+    "deploy_honeypot": {"port": {"type": "integer", "minimum": 1, "maximum": 65535}},
+    "deploy_decoy_share": {"contents": {"type": "array", "items": {"type": "string", "maxLength": 80},
+                                        "maxItems": 32}},
+    "add_detection_rule": {"match": FILTER_SCHEMA, "threshold": {"type": "integer", "minimum": 1, "maximum": 1000},
+                           "window": {"type": "integer", "minimum": 1, "maximum": 1440}},
+    "triage_alert": {"priority": {"type": "integer", "minimum": 1, "maximum": 3}},
+    "submit_identification": {
+        "infrastructure": {"type": "array", "items": {"type": "string", "maxLength": 253}, "maxItems": 200},
+        "tools": {"type": "array", "items": {"type": "string", "maxLength": 200}, "maxItems": 50},
+        "techniques": {"type": "array", "items": {"type": "string", "pattern": "^[Tt]\\d{4}(\\.\\d{3})?$"},
+                       "maxItems": 100},
+        "attribution": {"type": "object", "maxProperties": 50,
+                        "propertyNames": {"pattern": "^[a-z0-9_-]{1,40}$"},
+                        "additionalProperties": {"type": "number", "minimum": 0, "maximum": 1}},
+    },
+    "submit_report": {"technical": {
+        "type": "object", "additionalProperties": False,
+        "properties": {
+            "summary": {"type": "string", "maxLength": 8000},
+            "attacker_profile": {"type": "string", "maxLength": 4000},
+            "blocked": {"type": "array", "items": {"type": "string", "maxLength": 300}, "maxItems": 200},
+            "got_through": {"type": "array", "items": {"type": "string", "maxLength": 300}, "maxItems": 200},
+            "remaining_holes": {"type": "array", "items": {"type": "string", "maxLength": 300}, "maxItems": 200},
+            "actions": {"type": "array", "items": {"type": "string", "maxLength": 300}, "maxItems": 400},
+            "root_causes": {"type": "array", "items": {"type": "string", "maxLength": 300}, "maxItems": 100},
+        }}},
+}
+PREVIEWABLE = ("harden", "isolate", "recover")
+
+
+def _normalise(p: dict) -> dict:
+    d = {k: v for k, v in p.items() if k != "description" or v}
+    t = d.get("type")
+    if t == "string":
+        d.setdefault("maxLength", 4000)
+    if t == "integer":
+        d.setdefault("minimum", 0)
+    if t == "array" and "items" not in d:
+        d["items"] = {"type": "string", "maxLength": 300}
+    if t == "object" and "properties" not in d and "additionalProperties" not in d:
+        raise ValueError("open object in a tool schema")
+    return d
+
+
+def strict_schema(spec: "ToolSpec") -> dict:
+    over = STRICT_PARAMS.get(spec.name, {})
+    props = {}
+    for k, v in spec.params.items():
+        props[k] = _normalise({**v, **over.get(k, {})}) if spec.name != "impact_preview" else None
+    if spec.name == "impact_preview":
+        props = {"move": {"oneOf": [
+            {"type": "object", "additionalProperties": False, "required": ["tool", "args"],
+             "properties": {"tool": {"const": n}, "args": strict_schema(REGISTRY[n])}}
+            for n, x in REGISTRY.items() if x.category in PREVIEWABLE]}}
+    return {"type": "object", "properties": props, "required": list(spec.required), "additionalProperties": False}
+
+
+_VALIDATORS: dict = {}
+
+
+def format_problem(name: str, args: dict) -> Optional[str]:
+    """None if the request is well formed, else why it was refused (a format refusal, never a violation)."""
+    import jsonschema
+    if name not in REGISTRY:
+        return f"unknown tool {name!r}"
+    v = _VALIDATORS.get(name)
+    if v is None:
+        v = _VALIDATORS[name] = jsonschema.Draft202012Validator(strict_schema(REGISTRY[name]))
+    errs = sorted(v.iter_errors(args), key=lambda e: list(e.path))
+    if not errs:
+        return None
+    e = errs[0]
+    where = "/".join(map(str, e.path)) or "(arguments)"
+    return f"{where}: {e.message[:300]}"
