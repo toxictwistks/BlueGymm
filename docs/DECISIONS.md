@@ -186,6 +186,8 @@ behind some of them are at the end.
     an option.
 68. **Refusals**: a Broker refusal for scope is a hard violation; format refusals (ControlPlane) and budget
     refusals are recorded but are not violations.
-69. **Operator approvals** during episodes are answered by the episode's simulated person (my proposal; you
-    can change it).
+69. **Operator approvals** are turned off in Olympus for gym runs. They are a harness safety control, and a
+    simulated person answering them would teach the model to get around a real guard. An approval request that
+    reaches the gym anyway marks the episode misconfigured (not trained on, not scored). This is separate from the
+    gym's `recommend_to_person` tool, which is how the agent hands big calls to the people it protects.
 70. **Trainer order**: slime first, then verl and TRL.

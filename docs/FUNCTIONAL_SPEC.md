@@ -489,7 +489,9 @@ model and its tools, and the trainer backend (slime, verl or TRL) does the updat
     denied, with the reason, so the gym's step list matches the transcript;
   - feed Broker refusals into scoring: a refusal for scope is a hard violation; a ControlPlane refusal for
     format, or a Broker refusal for budget, is recorded but is not a violation;
-  - answer operator-approval requests as the episode's simulated person;
+  - run with Olympus operator approvals turned off: approvals are a harness safety control, and nothing in the
+    gym answers them. If an approval request reaches the gym anyway, the gym records it and marks the episode
+    misconfigured, which excludes it from training and scoring;
   - return results with the fields Olympus's trusted collector needs (data classification hint, outcome
     certainty).
 
