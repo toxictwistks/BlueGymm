@@ -63,10 +63,11 @@ class ScenarioSource:
             sealed = json.loads(Path(str(base) + ".sealed.json").read_text())
             scn = Scenario.join(pub, sealed)
         else:
-            from .orchestrator import scenarios_from_generator
-            kw = {k: req[k] for k in ("kind", "twin", "actor", "unknown_actor", "injection") if k in req}
-            scn = scenarios_from_generator(req.get("profile", "family"), [int(req.get("seed", 0))],
-                                           int(req.get("tier", 3)), **kw)[0]
+            from .gen import generate
+            kw = {k: req[k] for k in ("kind", "twin") if k in req}
+            extra = {k: req[k] for k in ("actor", "unknown", "injection") if k in req}
+            scn = generate(req.get("profile", "family"), int(req.get("seed", 0)), int(req.get("tier", 3)), **kw,
+                           **extra)
         if req.get("group_id"):
             scn = scn.model_copy(update={"meta": scn.meta.model_copy(update={"group_id": req["group_id"]})})
         return scn

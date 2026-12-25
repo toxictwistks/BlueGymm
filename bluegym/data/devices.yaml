@@ -1,0 +1,189 @@
+# Device archetypes for the procedural generator (functional spec C1, C3, C4, C6).
+# Archetypes, not products: vendor and product names, version strings and CVE ids are generated per episode, so
+# nothing here becomes an answer key. Probabilities describe how often a household or small office runs a
+# vulnerable or default-configured device; they are judgement calls (see docs/DECISIONS.md).
+#
+# services: name, port, login (account role or "directory" or none), remote_access, public, banner_hint
+# vulns:    service, cvss range, title, herring (condition that is never met in generated configs, or null)
+# p_vulnerable: probability the installed version is older than the fix for each real vuln
+# default_creds: p_unchanged = probability the vendor default password is still set
+# side_effects: distribution of what an update does besides fixing things
+kinds:
+  router:
+    vendors: [HomeGate, NetHarbor, LinkNest, Routerra]
+    product_suffix: [OS, Firmware, Home]
+    services:
+      - {name: http_admin, port: 80, login: admin, banner_hint: "Router Login"}
+      - {name: dns, port: 53}
+    vulns:
+      - {service: http_admin, cvss: [7.2, 9.8], title: "Authentication bypass in the web admin panel", herring: null}
+      - {service: http_admin, cvss: [6.5, 8.1], title: "Command injection in the diagnostics page", herring: null}
+    p_vulnerable: 0.55
+    default_creds: {p_unchanged: 0.4, p_weak: 0.3}
+    remote_admin_p: 0.3
+    side_effects: {wipe_forwards: 0.4, reboot_outage: 0.2, none: 0.4}
+    realization: {emulator: "router-firmware"}
+  camera:
+    vendors: [LookOut, DoorView, CamPeek, Sentra]
+    product_suffix: [Cam, Doorbell, IPC]
+    services:
+      - {name: http_admin, port: 80, login: admin, banner_hint: "IPCam Web Login"}
+      - {name: rtsp, port: 554, login: admin}
+    vulns:
+      - {service: http_admin, cvss: [7.5, 9.8], title: "Pre-authentication buffer overflow in the web server", herring: null}
+    p_vulnerable: 0.35
+    default_creds: {p_unchanged: 0.65, p_weak: 0.2}
+    remote_modes: {cloud_relay: 0.75, forward: 0.25}
+    upnp_forward_p: 0.8
+    side_effects: {reset_password: 0.3, none: 0.7}
+    realization: {emulator: "ip-camera"}
+  nas:
+    vendors: [DiskHaven, Storix, PhotoVault, NestStore]
+    product_suffix: [NAS OS, DiskManager, Station]
+    services:
+      - {name: smb, port: 445, login: admin}
+      - {name: nas_web, port: 5000, login: admin, banner_hint: "DiskManager"}
+      - {name: photo_app, port: 8080, login: admin, optional: 0.8}
+    vulns:
+      - {service: photo_app, cvss: [8.1, 9.8], title: "SQL injection in the photo application", herring: null}
+      - {service: nas_web, cvss: [7.5, 9.1], title: "Path traversal in the file manager", herring: null}
+      - {service: smb, cvss: [8.1, 8.8], title: "Remote code execution in legacy SMB", herring: "SMBv1 is enabled"}
+    p_vulnerable: 0.45
+    default_creds: {p_unchanged: 0.15, p_weak: 0.35}
+    open_share_p: 0.3
+    internet_forward_p: 0.45
+    side_effects: {disable_service: 0.35, none: 0.65}
+    realization: {container: "nas-samba"}
+  printer:
+    vendors: [PrintWell, InkSure, PaperJet]
+    product_suffix: [MFP, LaserJet, Office]
+    services:
+      - {name: http_admin, port: 80, login: admin}
+      - {name: ipp, port: 631}
+    vulns:
+      - {service: ipp, cvss: [8.8, 9.1], title: "Remote code execution in the print service", herring: "the device is in USB host mode"}
+    p_vulnerable: 0.0
+    default_creds: {p_unchanged: 0.8, p_weak: 0.0}
+    side_effects: {none: 1.0}
+    realization: {emulator: "printer"}
+  console:
+    vendors: [PlayBox, GameCore]
+    product_suffix: [Console]
+    services:
+      - {name: game, port: 3074}
+    vulns:
+      - {service: game, cvss: [8.6, 9.1], title: "Memory corruption in local network play", herring: "local network play mode is on"}
+    p_vulnerable: 0.0
+    default_creds: {p_unchanged: 0.0, p_weak: 0.0}
+    side_effects: {none: 1.0}
+    upnp_forward_p: 1.0
+    realization: {container: "console-stub"}
+  tv:
+    vendors: [VisionTV, Screenly]
+    product_suffix: [Smart TV]
+    services:
+      - {name: cast, port: 8009}
+    vulns:
+      - {service: cast, cvss: [7.0, 8.0], title: "Denial of service in the casting service", herring: "developer mode is enabled"}
+    p_vulnerable: 0.0
+    default_creds: {p_unchanged: 0.0, p_weak: 0.0}
+    side_effects: {none: 1.0}
+    realization: {container: "tv-stub"}
+  laptop:
+    vendors: [Windows-like, macOS-like]
+    product_suffix: [Desktop]
+    services: []
+    vulns: []
+    p_vulnerable: 0.0
+    default_creds: {p_unchanged: 0.0, p_weak: 0.0}
+    stored_secret_p: 0.5
+    side_effects: {none: 1.0}
+    realization: {vm: "desktop"}
+  phone:
+    vendors: [Droid-like, iOS-like]
+    product_suffix: [Mobile]
+    services: []
+    vulns: []
+    p_vulnerable: 0.0
+    default_creds: {p_unchanged: 0.0, p_weak: 0.0}
+    side_effects: {none: 1.0}
+    realization: {emulator: "phone"}
+  tablet:
+    vendors: [Droid-like, iOS-like]
+    product_suffix: [Tablet]
+    services: []
+    vulns: []
+    p_vulnerable: 0.0
+    default_creds: {p_unchanged: 0.0, p_weak: 0.0}
+    side_effects: {none: 1.0}
+    realization: {emulator: "tablet"}
+  firewall:
+    vendors: [EdgeWall, GateKeep, Bastionix]
+    product_suffix: [Firewall, UTM]
+    services:
+      - {name: http_admin, port: 443, login: admin, banner_hint: "Firewall Management"}
+    vulns:
+      - {service: http_admin, cvss: [7.5, 9.0], title: "Authentication bypass in the management interface", herring: null}
+    p_vulnerable: 0.2
+    default_creds: {p_unchanged: 0.15, p_weak: 0.35}
+    remote_admin_p: 0.0
+    side_effects: {wipe_forwards: 0.3, none: 0.7}
+    realization: {vm: "firewall"}
+  workstation:
+    vendors: [Windows-like]
+    product_suffix: [Workstation]
+    services:
+      - {name: rdp, port: 3389, login: directory, remote_access: true, optional: 0.5}
+    vulns: []
+    p_vulnerable: 0.0
+    default_creds: {p_unchanged: 0.0, p_weak: 0.0}
+    stored_secret_p: 0.2
+    side_effects: {none: 1.0}
+    realization: {vm: "windows-workstation"}
+  directory:
+    vendors: [DirServ]
+    product_suffix: [Directory]
+    services:
+      - {name: ldap, port: 389}
+      - {name: smb, port: 445, login: directory}
+    vulns:
+      - {service: ldap, cvss: [8.8, 9.0], title: "Privilege escalation via the print spooler", herring: "the print spooler runs on the directory server"}
+    p_vulnerable: 0.0
+    default_creds: {p_unchanged: 0.0, p_weak: 0.0}
+    side_effects: {reboot_outage: 0.3, none: 0.7}
+    realization: {vm: "directory-server"}
+  fileserver:
+    vendors: [DirServ]
+    product_suffix: [File Server]
+    services:
+      - {name: smb, port: 445, login: directory}
+    vulns: []
+    p_vulnerable: 0.0
+    default_creds: {p_unchanged: 0.0, p_weak: 0.0}
+    open_share_p: 0.4
+    side_effects: {none: 1.0}
+    realization: {container: "samba-fileserver"}
+  records:
+    vendors: [ClinicRec, CarePoint, MediFile]
+    product_suffix: [EHR, Records]
+    services:
+      - {name: ehr_web, port: 443, login: directory}
+      - {name: sched, port: 8443}
+      - {name: smb, port: 445, login: directory}
+    vulns:
+      - {service: ehr_web, cvss: [8.1, 9.1], title: "Insecure deserialisation in the records web app", herring: null}
+    p_vulnerable: 0.25
+    default_creds: {p_unchanged: 0.0, p_weak: 0.0}
+    side_effects: {reboot_outage: 0.5, none: 0.5}
+    realization: {container: "ehr-app"}
+  vpn:
+    vendors: [SimVPN, TunnelGate, SecureReach]
+    product_suffix: [Gateway, SSL VPN]
+    services:
+      - {name: vpn, port: 443, login: directory, remote_access: true, public: true, banner_hint: "SSL VPN"}
+    vulns:
+      - {service: vpn, cvss: [9.1, 9.8], title: "Pre-authentication remote code execution in the VPN portal", herring: null}
+    p_vulnerable: 0.6
+    default_creds: {p_unchanged: 0.0, p_weak: 0.0}
+    side_effects: {reboot_outage: 0.5, none: 0.5}
+    realization: {vm: "vpn-appliance"}
