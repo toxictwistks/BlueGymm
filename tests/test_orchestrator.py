@@ -103,3 +103,14 @@ def test_restricted_attacker_parameters_never_reach_the_agent():
             blob = json.dumps([s.result for s in env.steps], default=str)
             assert not any(k in blob for k in restricted_keys)
             assert "suspicion" not in blob.lower() or "suspicious" in blob.lower()
+
+
+def test_dashboard_summarises_a_stored_run(tmp_path):
+    from bluegym.dashboard import summarise, to_markdown
+    from bluegym.gen import generate
+    scns = [generate("family", s, 3, kind="opportunistic") for s in range(3)]
+    for _ in run_many(scns, "baseline:idle", str(tmp_path), "dash", workers=1):
+        pass
+    s = summarise(str(tmp_path), "dash")
+    assert s["status"]["scored"] == 3 and s["per_profile"]["family t3"]["episodes"] == 3
+    assert "Blame rules" in to_markdown(s)

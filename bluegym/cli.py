@@ -113,6 +113,12 @@ def cmd_export(a):
     print(f"wrote {len(recs)} step records to {a.out}")
 
 
+def cmd_dashboard(a):
+    from .dashboard import summarise, to_markdown
+    s = summarise(a.store, a.run)
+    print(to_markdown(s) if not a.json else json.dumps(s, indent=1, default=str))
+
+
 def cmd_gate(a):
     from .gates import g1
     r = g1(episodes=a.episodes, redteam_generations=a.generations, seed=a.seed)
@@ -175,6 +181,11 @@ def main(argv=None):
     p.add_argument("--profiles", default=None)
     p.add_argument("--out", required=True)
     p.set_defaults(fn=cmd_export)
+    p = sub.add_parser("dashboard", help="summarise a stored run: axes per profile, blame rules, checkpoints")
+    p.add_argument("--store", required=True)
+    p.add_argument("--run", required=True)
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(fn=cmd_dashboard)
     p = sub.add_parser("gate", help="run a roadmap gate check (G1)")
     p.add_argument("name", choices=["g1"])
     p.add_argument("--episodes", type=int, default=8)
