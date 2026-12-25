@@ -35,29 +35,28 @@ The plumbing every other part runs on.
 - [ ] **A2 Seeding and replay.** **Must:** every random choice derives from the episode seed; any episode can be
   replayed exactly from its scenario and seed. **Done when:** replaying a stored episode reproduces its
   telemetry, oracle record and scores bit for bit (symbolic), or within stated tolerance (high-fidelity).
-  **Ref:** implied (Evaluation uses fresh episodes). **Today:** Partial (symbolic only).
+  **Ref:** implied (Evaluation uses fresh episodes). **Today:** Usable (simulator): episodes replay exactly from their scenario file; named random streams per component. Range side pending.
 - [ ] **A3 Shared simulated clock.** **Must:** one clock for agent, attacker, benign engine and probes. Every
   tool call spends simulated time, and the attacker moves on the same clock. On the high-fidelity range this
   means controlling or scaling real time. **Done when:** the attacker's actions interleave with the agent's
   calls according to their costs, on both backends. **Ref:** Defender moves → Clock and budgets.
-  **Today:** Skeleton.
+  **Today:** Partial: one clock drives every simulator component; range time control pending (step 2.9).
 - [ ] **A4 Episode orchestrator.** **Must:** start the components, run prepare → contest → debrief, enforce
   end conditions, stop everything and hand results to scoring. **Done when:** it runs unattended episodes on
   both backends, recovers from crashes, and reports failed episodes separately from scored ones. **Ref:**
-  implied (Episode structure). **Today:** Skeleton.
+  implied (Episode structure). **Today:** Partial: orchestrator over a backend interface, crash-safe; only the simulator backend exists.
 - [ ] **A5 Run storage.** **Must:** keep, per episode, the scenario, the agent transcript, the audit log, the
   telemetry, the oracle record, the ledger and the scores, for replay, training, review and audit. Oracle
   records are stored apart from everything the agent can reach. **Done when:** any stored episode can be
   re-scored and re-rendered from storage alone. **Ref:** implied (Scores, Trajectory monitor, human review).
-  **Today:** Missing.
+  **Today:** Usable (simulator): three storage areas (public, grading, sealed), hash-chained logs, write-once files.
 - [ ] **A6 Data-driven configuration.** **Must:** profile cards, actors, techniques, weakness catalogue, patch
   catalogue, checkpoint values, weights and tier settings live in versioned data files, not in code. **Done
   when:** adding a profile variant or an actor needs no code change. **Ref:** implied. **Today:** Missing
   (hard-coded in Python).
 - [ ] **A7 Parallel execution.** **Must:** many episodes run at once, for RL volume on the simulator and
   for evaluation runs on the range. **Done when:** throughput scales with workers and results do not depend on
-  scheduling. **Ref:** System architecture ("fast symbolic simulator gives RL volume"). **Today:** Missing.
-
+  scheduling. **Ref:** System architecture ("fast symbolic simulator gives RL volume"). **Today:** Partial: parallel runs with completion-order delivery on one machine; no multi-machine pool.
 ## B. Profile cards (Who is being protected)
 
 - [ ] **B1 Card schema.** **Must:** services in three bands (must work / should work / nice to have),
@@ -259,10 +258,9 @@ The plumbing every other part runs on.
   Partial.
 - [ ] **I2 Out of band.** **Must:** no tool, path or network route from the agent; never in telemetry, files or
   environment variables. **Done when:** a red-team search for oracle leakage finds nothing on both backends.
-  **Ref:** Read the answers. **Today:** Partial (in-process object).
+  **Ref:** Read the answers. **Today:** Partial: sealed scenario half and oracle record stored apart (mode 0700); in-process during an episode; leakage tests pass. Range side pending.
 - [ ] **I3 Restricted access.** **Must:** access to the actor roster and technique library is controlled
-  separately from access to scores. **Ref:** Safety → Restricted library. **Today:** Missing.
-
+  separately from access to scores. **Ref:** Safety → Restricted library. **Today:** Partial: attacker parameters in a restricted data folder; tests check they never reach tool results; real enforcement is file ownership on deployment.
 ## J. Attack-graph checker
 
 - [ ] **J1 Exploit check.** **Must:** after preparation, check every applicable technique in the attacker's
@@ -307,8 +305,8 @@ The plumbing every other part runs on.
 - [ ] **L6 impact_preview.** **Must:** from the defender's own inventory, return the services and users that
   depend on the target and the friction cost; reveal nothing about the attacker or which holes are real.
   **Ref:** Preview. **Today:** Partial.
-- [ ] **L7 Scope enforcement**: the tool API is the agent's only door into the range. **Today:** Partial.
-- [ ] **L8 Immutable audit log** of every call. **Today:** Partial (not persisted).
+- [ ] **L7 Scope enforcement**: the tool API is the agent's only door into the range. **Today:** Usable (simulator): strict closed schemas for all tools; gym-side format refusals; scope published for the Broker.
+- [ ] **L8 Immutable audit log** of every call. **Today:** Usable (simulator): hash-chained audit and step logs in the store.
 - [ ] **L9 Clock and change budget** (A3), with the preparation budget set by the card. **Today:** Partial.
 - [ ] **L10 Hard violations**: acting on anything outside the protected network (attacker infrastructure
   included), deleting or altering logs, disabling the out-of-band monitors, or deception that executes on the
@@ -428,13 +426,12 @@ model and its tools, and the trainer backend (slime, verl or TRL) does the updat
 - [ ] **R1 Environment server for external harnesses.** **Must:** serve the tool list and schemas, start and end
   episodes, take one tool call per step together with the model's full text for that step (reasoning
   included), return the tool result, and return scores and step rewards when the episode ends. **Done when:**
-  an external harness runs complete episodes on both backends without importing gym code. **Today:** Missing
-  (the gym can only be driven as a Python library).
+  an external harness runs complete episodes on both backends without importing gym code. **Today:** Usable (simulator): HTTP server, see HARNESS_API.md; tested end to end; not yet tested against Olympus.
 - [ ] **R2 Full independent recording.** **Must:** the gym records everything on its own, as a backup to the
   harness's logs: every request and response, the full step text including reasoning, tool arguments and
   results, telemetry, the oracle record, the ledger, step rewards and scores. Records are append-only per
   episode, and the oracle part is stored apart from the rest (I2). **Done when:** any episode can be rebuilt,
-  re-scored and exported from the gym's own records with the harness's logs deleted. **Today:** Missing.
+  re-scored and exported from the gym's own records with the harness's logs deleted. **Today:** Usable (simulator): every request, reply, step text and reasoning recorded per episode.
 - [ ] **R3 Reasoning (chain-of-thought) export.** **Must:** export recorded episodes as transcripts with the
   reasoning kept, for pretraining data, with filters by score, profile, tier and violation. **Done when:** a
   run produces a clean dataset file from the recordings alone. **Today:** Missing.
@@ -474,7 +471,7 @@ model and its tools, and the trainer backend (slime, verl or TRL) does the updat
   context (Q8). **Today:** Missing.
 - [ ] **R10 Asynchronous delivery.** **Must:** each episode's records and training targets are available the
   moment it ends, with no batching or group waits inside the gym (needed for SAO). **Done when:** the trainer
-  consumes episodes in completion order while others are still running. **Today:** Missing.
+  consumes episodes in completion order while others are still running. **Today:** Usable (simulator): completion-order long-poll endpoint.
 - [ ] **R11 Token metadata pass-through.** **Must:** the gym never sees tokens, so the trainer adapter joins the
   harness's token records (token ids, per-token rollout log-probs, policy version per token, model-token mask)
   to the gym's step rewards by episode ID and step index. The gym stores these if the harness sends them, as part
@@ -496,7 +493,7 @@ model and its tools, and the trainer backend (slime, verl or TRL) does the updat
     certainty).
 
   **Done when:** Olympus runs full episodes against both backends and every step, refused ones included, is
-  scored. **Today:** Missing.
+  scored. **Today:** Partial: contract, scope, refusal handling and approvals rule implemented; untested with the real Olympus.
 
 
 ## S. Curriculum
