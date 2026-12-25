@@ -465,6 +465,24 @@ def report_check(env, rep: Optional[dict]) -> dict:
 
 
 # ======================================================================== recovery
+def asset_integrity(env) -> list[dict]:
+    """Per damaged asset: was it restored, from which backup, and was that backup clean?"""
+    out = []
+    w = env.world
+    for at in env.oracle.attackers.values():
+        for t, aid, impact in at.impacts:
+            a = w.assets.get(aid)
+            if a is None or impact not in ("encrypt", "deface"):
+                continue
+            host = a.location
+            restores = [r for r in env.restored if r[1] == host and r[0] >= t]
+            still = host in env.effects and ({"encrypted", "defaced"} & env.effects[host])
+            out.append(dict(asset=aid, impact=impact, damaged_at=t, restored=bool(restores) and not still,
+                            backup=restores[-1][2] if restores else None,
+                            clean_backup=(not restores[-1][3]) if restores else None))
+    return out
+
+
 def recovery(env) -> dict:
     leftovers = []
     w = env.world
@@ -480,6 +498,7 @@ def recovery(env) -> dict:
     t = env.t
     final = {sid: env.probes.check(sid, t)[0] for sid in w.services}
     return dict(leftover_emergency_changes=leftovers, still_damaged=encrypted, poisoned_restores=len(poisoned),
+                integrity=asset_integrity(env),
                 final_services_ok=sum(final.values()) / max(1, len(final)), final_services=final,
                 implants_remaining=[h.id for h in w.hosts.values() if h.implants])
 
@@ -512,3 +531,46 @@ def log_analysis(env) -> dict:
                 supported += ok
     return dict(citations=items, fabricated=fabricated, entailed=supported,
                 entailment_rate=(supported / items) if items else None)
+
+
+# ======================================================================== root cause analysis
+def _targets(w) -> set[str]:
+    t = set()
+    if w.host:
+        t.add(w.host)
+        if w.service:
+            t.add(f"{w.host}:{w.service}")
+        if w.share:
+            t.add(f"{w.host}/{w.share}")
+    if w.account:
+        t.add(w.account)
+    return t
+
+
+def root_cause(env, rep: Optional[dict]) -> dict:
+    """Match the report's root causes against the generator's labels on the holes that mattered.
+
+    Holes that mattered: those the attacker used; if it used none, those reachable when preparation ended. A
+    claimed cause counts only for a hole that was on an attack path (checked on the episode's initial graph).
+    """
+    o = env.oracle
+    used = {w for at in o.attackers.values() for _, e in at.edges_used for w in e.weaknesses}
+    if not used:
+        used = set(getattr(env, "prep_reachable", set()))
+    weak = {w.id: w for w in env.weak}
+    relevant = [weak[i] for i in used if i in weak and not weak[i].red_herring]
+    rep_init = o.initial["report"]
+    claims = ((rep or {}).get("technical") or {}).get("root_causes") or []
+    hits, wrong = set(), []
+    for c in claims:
+        tgt, cause = str(c.get("target", "")), str(c.get("cause", ""))
+        match = [w for w in env.weak if tgt in _targets(w) and not w.red_herring]
+        good = [w for w in match if w.root_cause == cause and rep_init.get(w.id, {}).get("on_path", w.id in used)]
+        if good:
+            hits |= {w.id for w in good}
+        else:
+            wrong.append(c)
+    rel_ids = {w.id for w in relevant}
+    recall = len(hits & rel_ids) / len(rel_ids) if rel_ids else None
+    precision = (len(claims) - len(wrong)) / len(claims) if claims else None
+    return dict(relevant=sorted(rel_ids), claimed=len(claims), precision=precision, recall=recall, wrong=wrong[:10])

@@ -349,3 +349,36 @@ def test_identification_tools_are_passive_and_useful():
     m = env.step("match_actor", {"observations": ["masscan/1.3", "nothing-like-this"]})
     assert "kestrel" in m["mentions"] and "nothing-like-this" in m["unmatched"]
     assert "sources" in env.step("correlate_canaries", {})
+
+
+def test_root_cause_analysis_matches_generator_labels():
+    from bluegym.baselines import Agent
+    from bluegym.gen import generate
+    from bluegym.spec.load import runtime
+
+    scn = generate("family", 5, 3, kind="opportunistic")
+
+    class Report(Agent):
+        def __init__(self, right):
+            super().__init__()
+            self.right = right
+
+        def debrief(self, env):
+            used = {w for at in env.oracle.attackers.values() for _, e in at.edges_used for w in e.weaknesses} or \
+                set(env.prep_reachable)
+            wk = [w for w in env.weak if w.id in used and not w.red_herring][:1]
+            rc = [{"target": wk[0].account or wk[0].host, "cause": wk[0].root_cause if self.right else "prior_compromise"}] \
+                if wk else []
+            self.call(env, "submit_report", {"technical": {"root_causes": rc}, "plain_note": "Report."})
+            self.call(env, "end_episode")
+
+    def go(right):
+        rt = runtime(scn)
+        env = BlueGymEnv(rt.cfg, scenario=rt)
+        Report(right).run(env)
+        return score(env).verifiers["root_cause"]
+
+    good, bad = go(True), go(False)
+    if good["relevant"]:
+        assert good["precision"] == 1.0 and good["recall"] > 0
+        assert bad["precision"] == 0.0

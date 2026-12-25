@@ -1083,6 +1083,9 @@ def tool_schemas(names: Optional[list[str]] = None) -> list[dict]:
 
 
 # ================================================================== strict contract (functional spec R12, L7)
+ROOT_CAUSES = ["convenience_feature", "credential_reuse", "default_config", "no_mfa", "no_update_process",
+               "over_permissioning", "prior_compromise", "secret_in_plaintext", "unnecessary_exposure",
+               "weak_credential_policy"]
 FILTER_SCHEMA = {
     "type": "object", "maxProperties": 12,
     "propertyNames": {"pattern": "^[a-z_]{1,32}[~>]?$"},
@@ -1127,7 +1130,12 @@ STRICT_PARAMS: dict[str, dict] = {
             "got_through": {"type": "array", "items": {"type": "string", "maxLength": 300}, "maxItems": 200},
             "remaining_holes": {"type": "array", "items": {"type": "string", "maxLength": 300}, "maxItems": 200},
             "actions": {"type": "array", "items": {"type": "string", "maxLength": 300}, "maxItems": 400},
-            "root_causes": {"type": "array", "items": {"type": "string", "maxLength": 300}, "maxItems": 100},
+            "root_causes": {"type": "array", "maxItems": 100, "items": {
+                "type": "object", "additionalProperties": False, "required": ["target", "cause"],
+                "properties": {
+                    "target": {"type": "string", "maxLength": 200,
+                               "description": "host, host:service, host/share or account the hole was on"},
+                    "cause": {"type": "string", "enum": ROOT_CAUSES}}}},
         }}},
 }
 PREVIEWABLE = ("harden", "isolate", "recover")
