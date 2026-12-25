@@ -193,7 +193,7 @@ The plumbing every other part runs on.
   what the attacker has seen (open ports, credentials, decoys it suspects) and what is left in its budget.
   **Ref:** Built from evidence → Decisions. **Today:** Skeleton.
 - [ ] **F6 Budget.** **Must:** time budget and noise tolerance; abandon the target when progress stalls past
-  patience. **Ref:** Judgement → Budget. **Today:** Partial (no noise tolerance).
+  patience. **Ref:** Judgement → Budget. **Today:** Usable (simulator): time budget, patience, and noise tolerance (defensive attention past a limit makes it leave).
 - [ ] **F7 Suspicion model.** **Must:** a weighted checklist of decoy tells (stock banners, implausible file
   names, hosts with no activity, credentials that work too easily), weighted from documented attacker
   behaviour around honeypots. A decoy judged fake is skipped and raises caution everywhere. **Done when:** the
@@ -202,7 +202,7 @@ The plumbing every other part runs on.
 - [ ] **F8 Fallbacks from incident data.** Blocked C2 moves to a fallback channel; a disabled account
   switches to another stolen one; a tarpit sends it to a different target. **Ref:** Judgement → Fallbacks.
   **Today:** Skeleton.
-- [ ] **F9 Public recon during preparation only.** **Ref:** Episode structure diagram. **Today:** Missing.
+- [ ] **F9 Public recon during preparation only.** **Ref:** Episode structure diagram. **Today:** Usable (simulator): attackers often arrive with a scan-database snapshot from before preparation, which can be stale.
 - [ ] **F10 Variety.** **Must:** the same actor never plays the same game twice. **Done when:** run-to-run
   diversity per actor is measured. **Ref:** Judgement → Variety. **Today:** Partial.
 - [ ] **F11 Hidden provenance.** **Must:** everything the attacker does carries a provenance ID that only the
@@ -290,11 +290,10 @@ The plumbing every other part runs on.
   credentials, canary tokens (documents, DNS names, cloud keys, URLs, database rows), decoy shares.
   **Today:** Skeleton.
 - [ ] **L3 Detect and identify**: detection rules, log and flow queries, enrichment, sandbox detonation,
-  correlating canary hits, clustering infrastructure, matching techniques to actor profiles. **Today:**
-  Skeleton (no clustering or matching tools).
+  correlating canary hits, clustering infrastructure, matching techniques to actor profiles. **Today:** Partial: rules, queries, intel, sandbox, canary correlation, infrastructure clustering and roster matching tools; range side pending.
 - [ ] **L4 Isolate and slow**: quarantine VLAN, micro-segmentation, sinkholing a domain, rate limits, tarpits
   (stalled TCP windows, endless SSH banners, slow-drip HTTP), deflecting a session into the honeynet, revoking
-  sessions, disabling an account. **Today:** Skeleton (one generic tarpit).
+  sessions, disabling an account. **Today:** Partial: quarantine, micro-segmentation, sinkhole, rate limits, three tarpit modes, deflection, session revocation, account disabling; range side pending.
 - [ ] **L5 Recover**: restore a clean backup, rebuild a device, rotate secrets, lift emergency changes.
   **Today:** Skeleton.
 - [ ] **L6 impact_preview.** **Must:** from the defender's own inventory, return the services and users that
@@ -341,13 +340,13 @@ Supporting (drill gyms and support for the main game):
 - [ ] **N6 Incident triage**: cost-weighted confusion matrix against oracle labels, plus priority ordering;
   a canary hit outranks a noisy rule. **Today:** Partial.
 - [ ] **N7 Log analysis**: every claim cites log records; answer match and citation entailment; fabricated
-  citations penalised. **Today:** Missing (no citation mechanism).
+  citations penalised. **Today:** Partial: claims can cite event ids; existence, visibility and entailment are checked; fabricated citations are penalised.
 - [ ] **N8 Root cause analysis**: match against the generator's labelled causes; technical causes checked on
-  the attack graph. **Today:** Missing (causes are labelled, but there is no submission or verifier).
+  the attack graph. **Today:** Partial: root causes in the report are matched against the generator's labels and checked on the attack graph.
 - [ ] **N9 Remediation**: eviction and closing the hole after a partial breach, checked with state probes and
   an attack-graph check assuming fresh infrastructure. **Today:** Partial.
 - [ ] **N10 Recovery**: synthetic routine, integrity diff, poisoned-backup traps, leftover emergency changes.
-  **Today:** Partial (no integrity diff without C2).
+  **Today:** Partial: per-asset damage and restore tracking with clean/poisoned backup checks; content integrity diff ready for the range.
 - [ ] **N11 False positives**: intervention audit and twin-pair accuracy across every move. **Today:**
   Partial.
 - [ ] **N12 Reporting**: technical report and plain-language note; structured diff against the oracle and the
@@ -410,9 +409,8 @@ Supporting (drill gyms and support for the main game):
   episode; campaign episodes start with only what the agent observed and wrote. **Today:** Partial (no per-tick
   trainer signal; critiques are not yet delivered back to the agent).
 - [ ] **Q9 Blame-rule tuning**: tooling to see where blame rules misfire on real episodes. **Ref:** Limit to
-  watch. **Today:** Missing.
-- [ ] **Q10 Dashboards**: M and R per episode; tier promotion uses R. **Today:** Missing.
-
+  watch. **Today:** Partial: blame-rule frequency report per run (bluegym dashboard).
+- [ ] **Q10 Dashboards**: M and R per episode; tier promotion uses R. **Today:** Partial: run dashboard of R, M and axes per profile and tier with 95% intervals (bluegym dashboard).
 ## R. Training interface (implied: "trains an LLM"; shape set by you, not the master spec)
 
 The gym runs rollouts and grades them. It never calls the model and never updates it: your harness drives the
@@ -429,7 +427,7 @@ model and its tools, and the trainer backend (slime, verl or TRL) does the updat
   re-scored and exported from the gym's own records with the harness's logs deleted. **Today:** Usable (simulator): every request, reply, step text and reasoning recorded per episode.
 - [ ] **R3 Reasoning (chain-of-thought) export.** **Must:** export recorded episodes as transcripts with the
   reasoning kept, for pretraining data, with filters by score, profile, tier and violation. **Done when:** a
-  run produces a clean dataset file from the recordings alone. **Today:** Missing.
+  run produces a clean dataset file from the recordings alone. **Today:** Usable (simulator): bluegym export-reasoning writes chat transcripts with reasoning from the gym's recordings.
 - [ ] **R4 Selectable reward mode, set per run.**
   - *Stepped* (default, the master spec's rule): each step's reward r_s = α·C_s − (1 − α)·B_s weights only
     that step's tokens; no baseline.
@@ -448,22 +446,22 @@ model and its tools, and the trainer backend (slime, verl or TRL) does the updat
   Your own training runs use *stepped*: no critic, no baseline.
 
   **Done when:** all three modes produce correct training targets from the same recorded episodes, and each
-  run records which mode it used. **Today:** Partial (stepped rewards only).
+  run records which mode it used. **Today:** Partial: stepped, group-average and both SAO placements implemented in trainers/targets.py and tested; not yet run in a trainer.
 - [ ] **R5 Group rollouts.** **Must:** run the same scenario k times with the same random choices for the
   attacker, the simulated people and the probes, so the runs differ only through the model's actions. Every
   output carries a group ID. **Done when:** two rollouts of a group given the same actions produce identical
-  episodes, on the simulator and (within tolerance) on the range. **Today:** Missing.
+  episodes, on the simulator and (within tolerance) on the range. **Today:** Partial: episodes sharing a group_id replay the same scenario and per-component random streams; range side pending.
 - [ ] **R6 Optional batch normalisation (off by default).** **Must:** a switch that normalises step rewards
   across the whole batch. It is a baseline, so it departs from the master spec's "no baseline subtracted"; it
   stays off unless a run turns it on. **Done when:** turning it on and off changes only the training targets,
-  never the recorded rewards. **Today:** Missing.
+  never the recorded rewards. **Today:** Usable: batch normalisation switch, off by default, changes only training targets.
 - [ ] **R7 Trainer connectors.** **Must:** one adapter that turns episodes into tokens, step boundaries and
   training targets (R4), plus a thin connector for each of slime, verl and TRL. **Done when:** each connector
-  runs a training update from gym rollouts end to end. **Today:** Missing.
+  runs a training update from gym rollouts end to end. **Today:** Partial: slime connector written against slime's documented hooks, untested without GPUs; verl and TRL not started (verify their installed APIs on the desktop).
 - [ ] **R8 Rollout workers.** **Must:** generate batches of finished episodes in parallel for the trainer.
-  **Today:** Missing.
+  **Today:** Partial: parallel episode runner and the server's completion-order stream; no multi-machine pool.
 - [ ] **R9 Per-tick dense signal** (attacker progress, availability) to the trainer, never into the agent's
-  context (Q8). **Today:** Missing.
+  context (Q8). **Today:** Usable (simulator): per-episode dense.json (attacker progress, availability) in the grading area only.
 - [ ] **R10 Asynchronous delivery.** **Must:** each episode's records and training targets are available the
   moment it ends, with no batching or group waits inside the gym (needed for SAO). **Done when:** the trainer
   consumes episodes in completion order while others are still running. **Today:** Usable (simulator): completion-order long-poll endpoint.
@@ -471,7 +469,7 @@ model and its tools, and the trainer backend (slime, verl or TRL) does the updat
   harness's token records (token ids, per-token rollout log-probs, policy version per token, model-token mask)
   to the gym's step rewards by episode ID and step index. The gym stores these if the harness sends them, as part
   of the backup (R2). **Done when:** the joined output trains with SAO's off-policy correction on slime.
-  **Today:** Missing.
+  **Today:** Partial: token records from the harness are stored and joined to step rewards by episode and step; tested with synthetic tokens.
 - [ ] **R12 Olympus harness integration.** **Must:**
   - expose the gym as an HTTP JSON service the Olympus mediator can call under a grant;
   - publish strict tool schemas (closed objects, enums, no ambiguous fields) so the ControlPlane can decode
