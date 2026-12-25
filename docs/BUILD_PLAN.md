@@ -26,7 +26,7 @@ Everything later builds on these. There is no gate; Phase 0 ends when all of its
 | 0.4 | Oracle as out-of-band storage with restricted access (I1, I2, I3) | 0.1 | Rework: today it is an in-process object |
 | 0.5 | Tool API contract: tool schemas, scope enforcement, immutable audit log, clock and budget charging, hard-violation handling (L7, L8, L9, L10) | 0.3, 0.4 | Keep the contract, persist the audit log |
 | 0.6 | Episode orchestrator (A4), run storage (A5), parallel execution (A7) | 0.3 to 0.5 | Rework `env.py` into an orchestrator over pluggable backends |
-| 0.7 | Environment server for your harness (R1) and full independent recording (R2) | 0.5, 0.6 | New |
+| 0.7 | Environment server for your harness, Olympus integration contract, asynchronous delivery, full independent recording (R1, R2, R10, R12) | 0.5, 0.6 | New |
 
 **Decision needed before Phase 1:** how the range backend will run (Docker, VMs, or a cloud range). This step
 cannot be built in the current container.
@@ -79,8 +79,8 @@ The high-fidelity range is built here, because gate G2 measures the simulator ag
 | 2.8 | Drill gyms for the remaining competencies (S1 complete) | 2.7 | Rework |
 | 2.9 | High-fidelity range for the family and clinic cards: devices, emulated cloud accounts, network fabric, real sensors, lifecycle, real traffic, real deception, inert implants, technique library through emulation tooling, real formats (D2, D3, D5, G5, E9, F17, F1 range side, K5, L12, W5, W6) | 1.3, 0.6 | New |
 | 2.10 | Backend parity and attack-graph checks against the real range (D4, J4) | 2.9 | New |
-| 2.11 | Reward modes (stepped and group average), group rollouts, optional batch normalisation (R4, R5, R6) | 2.7 | Rework |
-| 2.12 | Reasoning export, rollout workers, per-tick signal, and trainer connectors: slime first, then verl and TRL (R3, R7, R8, R9) | 2.11 | New |
+| 2.11 | Reward modes (stepped, group average, SAO), group rollouts, optional batch normalisation (R4, R5, R6) | 2.7 | Rework |
+| 2.12 | Reasoning export, rollout workers, per-tick signal, token metadata join, and trainer connectors: slime first (SAO), then verl and TRL (R3, R7, R8, R9, R11) | 2.11 | New |
 
 **Gate G2 (X2):** the simulator-to-range score gap is small; attack-graph checks match the high-fidelity
 range.

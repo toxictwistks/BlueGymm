@@ -443,9 +443,15 @@ model and its tools, and the trainer backend (slime, verl or TRL) does the updat
   - *Group average* (GRPO style): k rollouts of the same scenario; each episode's advantage is its episode
     reward minus the group mean (optionally divided by the group's standard deviation), applied to all of that
     episode's tokens. The episode reward used is selectable: R (default), M, or the sum of step rewards.
+  - *SAO* (Single-rollout Asynchronous Optimization, arXiv 2607.07508; Li2SAO, arXiv 2610.40726): one rollout
+    per scenario, each trajectory handed to the trainer the moment it finishes. The trainer computes
+    advantages with a learned critic (token-level GAE that skips tool-result tokens) and corrects for policy lag
+    with double-sided importance sampling on per-token rollout log-probs. The gym places rewards on token
+    positions, selectable: the episode reward on the final model token only (as in the papers), or each step's
+    reward on that step's last model token (the master spec's credit assignment; not tested in the papers).
 
-  **Done when:** both modes produce correct training targets from the same recorded episodes, and the run
-  records which mode it used. **Today:** Partial (stepped rewards only).
+  **Done when:** all three modes produce correct training targets from the same recorded episodes, and each
+  run records which mode it used. **Today:** Partial (stepped rewards only).
 - [ ] **R5 Group rollouts.** **Must:** run the same scenario k times with the same random choices for the
   attacker, the simulated people and the probes, so the runs differ only through the model's actions. Every
   output carries a group ID. **Done when:** two rollouts of a group given the same actions produce identical
@@ -461,6 +467,29 @@ model and its tools, and the trainer backend (slime, verl or TRL) does the updat
   **Today:** Missing.
 - [ ] **R9 Per-tick dense signal** (attacker progress, availability) to the trainer, never into the agent's
   context (Q8). **Today:** Missing.
+- [ ] **R10 Asynchronous delivery.** **Must:** each episode's records and training targets are available the
+  moment it ends, with no batching or group waits inside the gym (needed for SAO). **Done when:** the trainer
+  consumes episodes in completion order while others are still running. **Today:** Missing.
+- [ ] **R11 Token metadata pass-through.** **Must:** the gym never sees tokens, so the trainer adapter joins the
+  harness's token records (token ids, per-token rollout log-probs, policy version per token, model-token mask)
+  to the gym's step rewards by episode ID and step index. The gym stores these if the harness sends them, as part
+  of the backup (R2). **Done when:** the joined output trains with SAO's off-policy correction on slime.
+  **Today:** Missing.
+- [ ] **R12 Olympus harness integration.** **Must:**
+  - expose the gym as an HTTP JSON service the Olympus mediator can call under a grant;
+  - publish strict tool schemas (closed objects, enums, no ambiguous fields) so the ControlPlane can decode
+    requests strictly;
+  - publish each episode's engagement scope (the protected network) for the Broker;
+  - receive every model step from the harness, including requests the ControlPlane refused or the Broker
+    denied, with the reason, so the gym's step list matches the transcript;
+  - feed Broker refusals into hard-violation scoring, and answer operator-approval requests as the episode's
+    simulated person (both pending your decision);
+  - return results with the fields Olympus's trusted collector needs (data classification hint, outcome
+    certainty).
+
+  **Done when:** Olympus runs full episodes against both backends and every step, refused ones included, is
+  scored. **Today:** Missing.
+
 
 ## S. Curriculum
 
