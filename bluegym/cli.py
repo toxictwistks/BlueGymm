@@ -113,6 +113,14 @@ def cmd_export(a):
     print(f"wrote {len(recs)} step records to {a.out}")
 
 
+def cmd_export_reasoning(a):
+    from .trainers.export import write
+    n = write(a.store, a.run, a.out, min_r=a.min_r, profiles=a.profiles.split(",") if a.profiles else None,
+              tiers=[int(x) for x in a.tiers.split(",")] if a.tiers else None,
+              include_violations=a.include_violations)
+    print(f"wrote {n} transcripts to {a.out}")
+
+
 def cmd_dashboard(a):
     from .dashboard import summarise, to_markdown
     s = summarise(a.store, a.run)
@@ -181,6 +189,15 @@ def main(argv=None):
     p.add_argument("--profiles", default=None)
     p.add_argument("--out", required=True)
     p.set_defaults(fn=cmd_export)
+    p = sub.add_parser("export-reasoning", help="chat transcripts with reasoning from a stored run (pretraining data)")
+    p.add_argument("--store", required=True)
+    p.add_argument("--run", required=True)
+    p.add_argument("--out", required=True)
+    p.add_argument("--min-r", type=float, default=None)
+    p.add_argument("--profiles", default=None)
+    p.add_argument("--tiers", default=None)
+    p.add_argument("--include-violations", action="store_true")
+    p.set_defaults(fn=cmd_export_reasoning)
     p = sub.add_parser("dashboard", help="summarise a stored run: axes per profile, blame rules, checkpoints")
     p.add_argument("--store", required=True)
     p.add_argument("--run", required=True)

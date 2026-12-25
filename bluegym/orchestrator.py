@@ -82,6 +82,7 @@ class SymbolicSession:
             pub, sealed = scenario.split()
             store.write_once("public", "scenario.public.json", pub)
             store.write_once("sealed", "scenario.sealed.json", sealed)
+            store.write_once("public", "briefing.json", {"briefing": self.env.briefing(), "tools": self.env.tools()})
 
     # -- agent-facing
     @property
@@ -173,6 +174,7 @@ class SymbolicSession:
             st.write_once("grading", "step_rewards.json", r.step_rewards)
             st.write_once("grading", "critiques.json", r.critiques)
             st.write_once("grading", "verifiers.json", r.verifiers)
+            st.write_once("grading", "dense.json", dense_signal(env))
             if self.misconfigured:
                 st.write_once("grading", "misconfigured.json", self.misconfigured)
             st.write_once("grading", "result.json", summary)
@@ -252,3 +254,19 @@ def scenarios_from_generator(profile: str, seeds, tier: int = 3, **kw) -> list[S
     """Bridge until the procedural generator (step 1.3) writes v1 scenarios directly."""
     from .spec.convert import from_env
     return [from_env(BlueGymEnv(EpisodeConfig(profile=profile, seed=s, tier=tier, **kw))) for s in seeds]
+
+
+def dense_signal(env, every: int = 10) -> list[dict]:
+    """Per-tick signal for the trainer only (R9, Q8): attacker progress and availability over time."""
+    end = env.contest_end_actual or env.t
+    reached = sorted(t for at in env.oracle.attackers.values() for p, t in at.reached.items()
+                     if p.startswith(("host:", "acct:", "cred:")))
+    objs = sorted(t for at in env.oracle.attackers.values() for t in at.objectives.values())
+    checks = [(t, ok) for cs in env.probes.checks.values() for t, ok, _, _ in cs]
+    out = []
+    for t in range(0, end + 1, every):
+        win = [ok for tt, ok in checks if t - every < tt <= t]
+        out.append(dict(t=t, attacker_positions=sum(1 for x in reached if x <= t),
+                        objectives=sum(1 for x in objs if x <= t),
+                        availability=(sum(win) / len(win)) if win else None))
+    return out

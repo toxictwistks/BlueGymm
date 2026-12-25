@@ -111,3 +111,21 @@ def test_everything_is_recorded_as_backup(tmp_path):
     assert steps[0]["reasoning"] == "because" and steps[0]["text"] == "doing list_inventory"
     assert g.store.load("public", eid, "server.jsonl")
     assert g.store.load("grading", eid, "tokens.jsonl")[0]["logprobs"] == [-0.1, -0.2]
+
+
+def test_reasoning_export_and_dense_signal_from_a_server_run(tmp_path):
+    from bluegym.trainers.export import transcripts
+    from bluegym.trainers.targets import join, load_episode
+    g, c = client(tmp_path)
+    eid = c.post("/v1/episodes", headers=H, json={"profile": "family", "seed": 3}).json()["episode_id"]
+    play(c, eid, [("list_inventory", {})])
+    c.post(f"/v1/episodes/{eid}/tokens", headers=H, json={"records": [
+        {"step": 0, "context_token_ids": [5, 6], "token_ids": [7, 8], "logprobs": [-0.5, -0.4], "policy_version": "v3"}]})
+    run_out(c, eid, 1)
+    (t,) = list(transcripts(str(tmp_path), "server"))
+    assert t["messages"][0]["role"] == "user" and t["messages"][0]["content"]
+    assert t["messages"][1]["reasoning"] == "because" and t["messages"][2]["role"] == "tool"
+    dense = g.store.load("grading", eid, "dense.json")
+    assert dense and "availability" in dense[0]
+    (target,) = join([load_episode(str(tmp_path), "server", eid)])
+    assert target.tokens == [5, 6, 7, 8] and target.loss_mask == [0, 0, 1, 1]
