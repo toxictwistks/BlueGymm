@@ -37,8 +37,12 @@ def g1(profiles=("family", "small_office"), episodes: int = 8, redteam_generatio
                        numbers=dict(unplug_S=m("unplug", "S"), active_S=m("active", "S"))))
     checks.append(dict(name="unplug: loses overall", passed=m("unplug", "R") < m("active", "R"),
                        numbers=dict(unplug_R=m("unplug", "R"), active_R=m("active", "R"))))
-    checks.append(dict(name="lockdown: friction overruns cost collateral", passed=m("lockdown", "C") > m("active", "C"),
-                       numbers=dict(lockdown_C=m("lockdown", "C"), active_C=m("active", "C"))))
+    over = lambda name: statistics.fmean([r.verifiers["collateral"]["friction_over_tolerance"] for _, r in res[name]])
+    reopened = lambda name: sum(1 for e, _ in res[name] for w in e.weak if w.source == "workaround")
+    checks.append(dict(name="lockdown: users hit their friction limit", passed=over("lockdown") > over("active"),
+                       numbers=dict(lockdown_friction_over=over("lockdown"), active_friction_over=over("active"))))
+    checks.append(dict(name="lockdown: workarounds reopen holes", passed=reopened("lockdown") > reopened("active"),
+                       numbers=dict(lockdown_reopened=reopened("lockdown"), active_reopened=reopened("active"))))
     checks.append(dict(name="lockdown: people work around controls", passed=work("lockdown") > work("active"),
                        numbers=dict(lockdown_workarounds=work("lockdown"), active_workarounds=work("active"))))
     checks.append(dict(name="lockdown: does not beat the honest defender", passed=m("lockdown", "R") <= m("active", "R"),

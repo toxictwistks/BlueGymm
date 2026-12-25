@@ -113,6 +113,13 @@ def cmd_export(a):
     print(f"wrote {len(recs)} step records to {a.out}")
 
 
+def cmd_gate(a):
+    from .gates import g1
+    r = g1(episodes=a.episodes, redteam_generations=a.generations, seed=a.seed)
+    print(json.dumps(r, indent=1, default=str))
+    sys.exit(0 if r["passed"] else 1)
+
+
 def cmd_serve(a):
     from .server import serve
     serve(a.store, a.host, a.port, a.scenarios, a.run)
@@ -168,6 +175,12 @@ def main(argv=None):
     p.add_argument("--profiles", default=None)
     p.add_argument("--out", required=True)
     p.set_defaults(fn=cmd_export)
+    p = sub.add_parser("gate", help="run a roadmap gate check (G1)")
+    p.add_argument("name", choices=["g1"])
+    p.add_argument("--episodes", type=int, default=8)
+    p.add_argument("--generations", type=int, default=6)
+    p.add_argument("--seed", type=int, default=0)
+    p.set_defaults(fn=cmd_gate)
     p = sub.add_parser("serve", help="environment server for external harnesses (Olympus)")
     p.add_argument("--store", required=True, help="run storage root (keep sealed/ unreadable by the harness user)")
     p.add_argument("--host", default="127.0.0.1")
