@@ -224,6 +224,12 @@ def problems(s: Scenario) -> list[str]:
             out.append(f"{w}: arrives at minute {a.arrival}, before preparation ends ({prep})")
         if a.in_roster and roster_note and a.actor not in roster_note and s.meta.episode_kind != "campaign":
             out.append(f"{w}: actor {a.actor!r} is not eligible for this card")
+        if a.parameters is not None:
+            try:
+                from ..config import ActorCfg
+                ActorCfg.model_validate({k: v for k, v in a.parameters.items() if k != "in_roster"})
+            except Exception as ex:              # noqa: BLE001 - report, don't crash the check
+                out.append(f"{w}: actor parameters invalid: {str(ex).splitlines()[0]}")
         for x in a.infrastructure.ips:
             if ipaddress.ip_address(x.ip) not in INTERNET_SPACE:
                 out.append(f"{w}: ip {x.ip} must be in {INTERNET_SPACE}")

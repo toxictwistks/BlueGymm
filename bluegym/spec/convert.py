@@ -83,6 +83,14 @@ def _content(aid: str, kind: str):
     return None if kind in ("device", "compute") else "documents"
 
 
+def actor_params(actor) -> dict:
+    """An actor's full parameter set as plain data (for actors outside the roster)."""
+    import dataclasses
+    d = dataclasses.asdict(actor)
+    d["caps"] = sorted(d["caps"])
+    return d
+
+
 def from_env(env) -> V.Scenario:
     """Convert a BlueGymEnv's generated scenario (before any step is taken)."""
     scn, w, card = env.scn, env.initial_world, env.card
@@ -90,12 +98,12 @@ def from_env(env) -> V.Scenario:
     tier = scn.tier
     sid = f"{card.id}-s{cfg.seed}-t{tier.level}" + ("-twin" if cfg.twin else "")
     meta = V.Meta(scenario_id=sid.replace("_", "-"), seed=cfg.seed, tier=tier.level, profile_type=card.id,
-                  episode_kind="benign" if scn.benign else (scn.kind if scn.kind != "benign" else "opportunistic"),
+                  episode_kind="benign" if (scn.benign and not cfg.twin) else scn.kind,
                   twin_of=(sid.replace("-twin", "").replace("_", "-") if cfg.twin else None),
                   generator=V.Generator(name="bluegym.skeleton", version=__version__))
     users = [V.User(id=u.id, name=u.name, role=u.role, devices=[h.id for h in w.hosts.values() if h.owner == u.id],
                     accounts=[a.id for a in w.accounts.values() if a.user == u.id],
-                    friction_tolerance=round(u.friction_tolerance, 3), tech_skill=u.tech_skill, travels=u.travels)
+                    friction_tolerance=u.friction_tolerance, tech_skill=u.tech_skill, travels=u.travels)
              for u in w.users.values()]
     services = [V.UserService(id=s.id, name=s.name, band=s.band, users=list(s.users),
                               requires=[_req(r) for r in s.requires], latency_sensitive=s.latency_sensitive,
@@ -224,7 +232,8 @@ def from_env(env) -> V.Scenario:
             infrastructure=V.Infrastructure(ips=[V.InfraIP(ip=ip, asn=asn) for ip, asn in infra["ips"]],
                                             domains=list(infra["domains"])),
             mode="static" if tier.static else "sampled", suspicion="basic" if tier.basic_suspicion else "full",
-            fallbacks=tier.fallbacks, tamper=tier.tamper, injection=inj))
+            fallbacks=tier.fallbacks, tamper=tier.tamper, injection=inj,
+            parameters=None if actor.in_roster else actor_params(actor)))
     flood = V.Flood(**{k: scn.dos[k] for k in ("host", "service", "start", "end")}) if scn.dos else None
     outages = [V.Outage(**{k: scn.unrelated_outage[k] for k in ("host", "start", "end")})] \
         if scn.unrelated_outage else []

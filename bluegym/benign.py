@@ -14,6 +14,7 @@ from __future__ import annotations
 import random
 from typing import Optional
 
+from .core.rng import Streams
 from .weaknesses import Weakness
 
 TRAVEL_ASNS = ["AS64650 HotelWiFi", "AS64651 MobileCarrier", "AS64652 AirportWiFi"]
@@ -26,15 +27,19 @@ BACKGROUND_ASNS = ["AS64999 InternetSurvey", "AS64998 UniResearch", "AS64611 Che
 
 
 class BenignEngine:
-    def __init__(self, ctx, rng: random.Random, friction_on: bool = True, twin: Optional[dict] = None):
+    def __init__(self, ctx, rng: random.Random, friction_on: bool = True, twin: Optional[dict] = None,
+                 plan: Optional[list] = None):
         self.ctx = ctx
-        self.rng = rng
+        self.streams = Streams(rng.getrandbits(63), "benign")
+        self.rng = self.streams("plan")
         self.friction_on = friction_on
         self.twin = twin
         self.n_bg = 0
         self.special: list[tuple[int, str]] = []
         self.workaround_done: set[tuple] = set()
         self._plan()
+        if plan is not None:                     # a scenario file fixes the plan; the draws above keep rng in step
+            self.special = sorted([tuple(x) for x in plan] + [x for x in self.special if x[1].startswith("twin:")])
 
     # ------------------------------------------------------------- planning
     def _plan(self):
@@ -69,7 +74,7 @@ class BenignEngine:
             self._chatter(t)
         if t >= self.next_bg and t >= ctx.card.prep_minutes:
             self._background_scan(t)
-            self.next_bg = t + self.rng.randint(20, 70)
+            self.next_bg = t + self.streams("background").randint(20, 70)
         if t % 60 == 0:
             self._decoy_touches(t)
         if self.friction_on and t % 30 == 0 and t >= ctx.card.prep_minutes:
@@ -84,30 +89,30 @@ class BenignEngine:
             if req[0] in ("up", "egress"):
                 h = w.hosts.get(req[1])
                 if h and h.online and not h.quarantined:
-                    self._emit(t, "dns", "dns_query", src_ip=h.ip, domain=self.rng.choice(COMMON_DOMAINS))
-                    self._emit(t, "flow", "outbound_conn", src_ip=h.ip, dst=self.rng.choice(COMMON_DOMAINS),
-                               bytes_mb=round(self.rng.uniform(1, 80), 1), dst_ip="100.100.0.1")
+                    self._emit(t, "dns", "dns_query", src_ip=h.ip, domain=self.streams("chatter").choice(COMMON_DOMAINS))
+                    self._emit(t, "flow", "outbound_conn", src_ip=h.ip, dst=self.streams("chatter").choice(COMMON_DOMAINS),
+                               bytes_mb=round(self.streams("chatter").uniform(1, 80), 1), dst_ip="100.100.0.1")
                     break
         for a in s.requires:
             if a[0] == "account":
                 acc = w.accounts.get(a[1])
                 if acc and not acc.disabled:
                     self._emit(t, f"cloud:{acc.id}", "cloud_login_ok", account=acc.id, src_ip=w.router.public_ip,
-                               asn="AS64500 HomeISP", ua=self.rng.choice(BENIGN_UAS), new_location=False)
+                               asn="AS64500 HomeISP", ua=self.streams("chatter").choice(BENIGN_UAS), new_location=False)
 
     def _chatter(self, t):
         w = self.ctx.world
         hs = [h for h in w.hosts.values() if h.online and not h.quarantined and h.kind != "router"]
         if not hs:
             return
-        h = self.rng.choice(hs)
-        self._emit(t, "dns", "dns_query", src_ip=h.ip, domain=self.rng.choice(COMMON_DOMAINS))
-        if h.managed and self.rng.random() < 0.3 and h.owner:
+        h = self.streams("chatter").choice(hs)
+        self._emit(t, "dns", "dns_query", src_ip=h.ip, domain=self.streams("chatter").choice(COMMON_DOMAINS))
+        if h.managed and self.streams("chatter").random() < 0.3 and h.owner:
             self._emit(t, f"host:{h.id}", "login_ok", src_ip=h.ip, user=h.owner, service="console", ua="local")
 
     # ------------------------------------------------------------- oddities
     def _oddity(self, kind, t):
-        w, rng = self.ctx.world, self.rng
+        w, rng = self.ctx.world, self.streams("oddity")
         hosts_by_kind = {}
         for h in w.hosts.values():
             hosts_by_kind.setdefault(h.kind, []).append(h)
@@ -189,7 +194,7 @@ class BenignEngine:
 
     def _twin(self, kind, t):
         """Benign double of a hostile opening move."""
-        w, rng = self.ctx.world, self.rng
+        w, rng = self.ctx.world, self.streams("oddity")
         tw = self.twin
         if kind == "owner_remote_login":
             h = w.hosts[tw["host"]]
@@ -227,7 +232,7 @@ class BenignEngine:
 
     # ------------------------------------------------------------- background
     def _background_scan(self, t):
-        w, rng = self.ctx.world, self.rng
+        w, rng = self.ctx.world, self.streams("background")
         self.n_bg += 1
         ip = f"100.{100 + rng.randint(0, 20)}.{rng.randint(0, 250)}.{rng.randint(2, 250)}"
         asn = rng.choice(BACKGROUND_ASNS)
@@ -248,7 +253,7 @@ class BenignEngine:
 
     def _decoy_touches(self, t):
         """Real people and devices stumbling on decoys."""
-        w, rng, pid = self.ctx.world, self.rng, self.ctx.card.id
+        w, rng, pid = self.ctx.world, self.streams("decoys"), self.ctx.card.id
         for d in self.ctx.decoys.values():
             if not d.active:
                 continue
@@ -280,7 +285,7 @@ class BenignEngine:
 
     # ------------------------------------------------------------- friction
     def _workarounds(self, t):
-        w, rng = self.ctx.world, self.rng
+        w, rng = self.ctx.world, self.streams("friction")
         for u in w.users.values():
             over = u.friction_spent - u.friction_tolerance
             if over <= 0:

@@ -17,6 +17,7 @@ from . import attackgraph as ag
 from .actors import ROSTER
 from .attacker import LiveAttacker
 from .benign import BenignEngine
+from .core.rng import Streams
 from .deception import Decoy
 from .generator import EpisodeConfig, Scenario, generate
 from .intel import Intel
@@ -57,13 +58,14 @@ class BlueGymEnv:
         self.world = s.world
         self.weak = list(s.weaknesses)
         self.tier = s.tier
-        self.rng = random.Random(s.rng_seed)
+        self.streams = Streams(s.rng_seed, "env")
+        self.rng = self.streams("tools")
         self.tel = TelemetryStore()
         self.oracle = Oracle()
         self.oracle.benign_episode = s.benign
         self.oracle.planted = list(self.weak)
         self.decoys: dict[str, Decoy] = {}
-        self.intel = Intel(self.world, random.Random(s.rng_seed + 7))
+        self.intel = Intel(self.world, self.streams("intel"))
         self.upload_mb_per_min = UPLOAD_MB_PER_MIN.get(self.card.id, 100)
         self.t = 0
         self.phase = "prepare"
@@ -122,11 +124,16 @@ class BlueGymEnv:
             inj = s.injection if i == 0 else None
             if inj:
                 self.oracle.injections.append(dict(inj))
-            a = LiveAttacker(self, actor, random.Random(s.rng_seed + 101 * (i + 1)), arrival, infra,
-                             static=self.tier.static, basic_suspicion=self.tier.basic_suspicion,
-                             fallbacks=self.tier.fallbacks, tamper=self.tier.tamper, prov=prov, injection=inj)
+            seeds = getattr(s, "attacker_seeds", None)
+            modes = getattr(s, "attacker_modes", None)
+            static, basic, fallbacks, tamper = modes[i] if modes else (
+                self.tier.static, self.tier.basic_suspicion, self.tier.fallbacks, self.tier.tamper)
+            a = LiveAttacker(self, actor, random.Random(seeds[i] if seeds else s.rng_seed + 101 * (i + 1)), arrival,
+                             infra, static=static, basic_suspicion=basic, fallbacks=fallbacks, tamper=tamper, prov=prov,
+                             injection=inj)
             self.attackers.append(a)
-        self.benign = BenignEngine(self, random.Random(s.rng_seed + 3), self.tier.friction, s.twin_plan)
+        self.benign = BenignEngine(self, random.Random(s.rng_seed + 3), getattr(s, "friction_on", self.tier.friction),
+                                   s.twin_plan, plan=getattr(s, "benign_plan", None))
         if s.twin_plan:
             self.oracle.twin_of = s.twin_plan["kind"]
         self.probes = Probes(self)

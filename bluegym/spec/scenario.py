@@ -592,6 +592,13 @@ class AttackerPlan(Strict):
     fallbacks: bool = True
     tamper: bool = False
     injection: Optional[Injection] = None
+    parameters: Optional[dict] = None     # full parameter set, required for actors outside the roster
+
+    @model_validator(mode="after")
+    def _unknown_actor_params(self):
+        if not self.in_roster and not self.parameters:
+            raise ValueError(f"attacker {self.prov}: an actor outside the roster needs its parameters in the file")
+        return self
 
 
 class Flood(Strict):

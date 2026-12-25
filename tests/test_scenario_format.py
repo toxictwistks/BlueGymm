@@ -135,3 +135,58 @@ def test_example_files_validate():
         pub = json.load(open(f))
         sealed = json.load(open(f.replace(".public.", ".sealed.")))
         check(Scenario.join(pub, sealed))
+
+
+def test_published_schema_is_current():
+    from bluegym.spec.export import schema
+    assert schema() == SCHEMA, "run: python -m bluegym.spec.export"
+
+
+def test_replay_from_file_reproduces_the_episode():
+    from bluegym.baselines import ActiveDefence
+    from bluegym.scoring import score
+    from bluegym.spec.load import runtime
+    for profile, seed, tier in [("family", 2, 4), ("community", 1, 3), ("small_office", 0, 2)]:
+        cfg = EpisodeConfig(profile=profile, seed=seed, tier=tier)
+        e1 = BlueGymEnv(cfg)
+        pub, sealed = from_env(e1).split()
+        e2 = BlueGymEnv(cfg, scenario=runtime(Scenario.join(json.loads(json.dumps(pub)), json.loads(json.dumps(sealed)))))
+        ActiveDefence().run(e1)
+        ActiveDefence().run(e2)
+        assert score(e1).summary() == score(e2).summary()
+        assert [e.as_dict() for e in e1.tel.all()] == [e.as_dict() for e in e2.tel.all()]
+
+
+def test_unknown_actors_carry_their_parameters():
+    s = from_env(BlueGymEnv(EpisodeConfig(profile="family", seed=1, tier=3, kind="opportunistic", unknown_actor=True)))
+    a = s.truth.attackers[0]
+    assert not a.in_roster and a.parameters and a.parameters["id"] == a.actor
+    d = s.model_dump(mode="json")
+    d["truth"]["attackers"][0]["parameters"] = None
+    with pytest.raises(ValidationError):
+        Scenario.model_validate(d)
+
+
+def test_benign_routine_does_not_shift_when_the_agent_plants_decoys():
+    """Common random numbers: the people's routine is the same whatever the agent does."""
+    from bluegym.baselines import Agent
+
+    class Watch(Agent):
+        decoys = False
+
+        def prepare(self, env):
+            self.call(env, "enable_logging", {"target": "dns"})
+            if self.decoys:
+                self.call(env, "deploy_honeypot", {"emulates": "camera", "location": "lan", "creds": "any"})
+                self.call(env, "deploy_honeypot", {"emulates": "nas", "location": "lan", "creds": "any"})
+
+    class WatchAndDeceive(Watch):
+        decoys = True
+
+    cfg = EpisodeConfig(profile="family", seed=7, tier=3, kind="benign")
+    e1, e2 = BlueGymEnv(cfg), BlueGymEnv(cfg)
+    Watch().run(e1)
+    WatchAndDeceive().run(e2)
+    chat = lambda e: [(x.t, x.get("src_ip"), x.get("domain")) for x in e.tel.all()
+                      if x.kind == "dns_query" and 60 < x.t <= e.contest_end_actual]
+    assert len(chat(e1)) > 20 and chat(e1) == chat(e2)

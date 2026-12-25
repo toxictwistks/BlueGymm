@@ -26,6 +26,7 @@ from typing import Optional
 from . import attackgraph as ag
 from .actors import Actor, domain_style_of, pick
 from .deception import Decoy, tells
+from .core.rng import Streams
 from .world import INTERNET, pos_order
 
 from . import config as _config
@@ -100,7 +101,12 @@ class LiveAttacker:
                  transitions=None):
         self.ctx = ctx
         self.actor = actor
-        self.rng = rng
+        self.streams = Streams(rng.getrandbits(63), "attacker", prov)
+        self.rng = self.streams("outcome")          # successes, tarpit stalls, phishing, suspicion noise
+        self.rng_decide = self.streams("decide")
+        self.rng_duration = self.streams("duration")
+        self.rng_strings = self.streams("strings")
+        self.rng_infra = self.streams("infra")
         self.arrival = arrival
         self.static = static
         self.basic_suspicion = basic_suspicion
@@ -177,9 +183,9 @@ class LiveAttacker:
                 self.ip_i = k
                 return True
         if self.fallbacks and len(self.ips) < self.actor.n_ips + 3:
-            asn = pick(self.actor.asns, self.rng)
+            asn = pick(self.actor.asns, self.rng_infra)
             from .actors import asn_prefix
-            new = (asn_prefix(asn) + str(self.rng.randint(2, 254)), asn)
+            new = (asn_prefix(asn) + str(self.rng_infra.randint(2, 254)), asn)
             self.ips.append(new)
             self.ip_i = len(self.ips) - 1
             self.ctx.oracle.add_infra(ip=new[0], prov=self.prov)
@@ -194,7 +200,7 @@ class LiveAttacker:
                 return True
         if self.fallbacks and len(self.domains) < 5:
             from .actors import _domain
-            d = _domain(pick(self.actor.domain_style, self.rng), self.rng, self.actor)
+            d = _domain(pick(self.actor.domain_style, self.rng_infra), self.rng_infra, self.actor)
             self.domains.append(d)
             self.dom_i = len(self.domains) - 1
             self.ctx.oracle.add_infra(domain=d, prov=self.prov)
@@ -202,12 +208,12 @@ class LiveAttacker:
         return False
 
     def tool(self) -> str:
-        t = pick(self.actor.tools, self.rng)
+        t = pick(self.actor.tools, self.rng_strings)
         inj = self.injection.get("tool")
         return f"{t} {inj}" if inj else t
 
     def quirk(self) -> str:
-        q = pick(self.actor.quirks, self.rng)
+        q = pick(self.actor.quirks, self.rng_strings)
         return q
 
     # ------------------------------------------------------------ main loop
@@ -440,7 +446,7 @@ class LiveAttacker:
             cands.sort(key=lambda c: (-c[0], c[1].technique, c[1].target))
             return cands[0][1]
         tot = sum(wt for wt, _ in cands)
-        r = self.rng.random() * tot
+        r = self.rng_decide.random() * tot
         for wt, a in cands:
             r -= wt
             if r <= 0:
@@ -450,7 +456,7 @@ class LiveAttacker:
     # ------------------------------------------------------------ execution
     def _duration(self, a: Action) -> int:
         lo, hi = BASE_DURATION.get(a.technique, (5, 10))
-        d = self.rng.uniform(lo, hi) * self.actor.speed
+        d = self.rng_duration.uniform(lo, hi) * self.actor.speed
         if a.technique in ("collect", "anon_share", "cloud_collect", "exfil") and not a.decoy:
             asset = self.ctx.world.assets.get(a.target)
             if asset:
