@@ -19,39 +19,11 @@ from typing import Iterable, Optional
 from .weaknesses import Weakness, exploitable
 from .world import INTERNET, World, pos_order
 
-# internal technique id -> (ATT&CK id, tactic, name)
-TECHNIQUES: dict[str, tuple[str, str, str]] = {
-    "scan_external": ("T1595.001", "reconnaissance", "Active scanning: IP blocks"),
-    "scan_internal": ("T1046", "discovery", "Network service discovery"),
-    "share_discovery": ("T1135", "discovery", "Network share discovery"),
-    "file_discovery": ("T1083", "discovery", "File and directory discovery"),
-    "exploit_public": ("T1190", "initial-access", "Exploit public-facing application"),
-    "default_login": ("T1078.001", "initial-access", "Valid accounts: default accounts"),
-    "brute_login": ("T1110.001", "credential-access", "Brute force: password guessing"),
-    "cred_stuffing": ("T1110.004", "credential-access", "Brute force: credential stuffing"),
-    "phish_creds": ("T1566.002", "initial-access", "Phishing: spearphishing link"),
-    "valid_login": ("T1078", "initial-access", "Valid accounts"),
-    "remote_service": ("T1021", "lateral-movement", "Remote services"),
-    "exploit_internal": ("T1210", "lateral-movement", "Exploitation of remote services"),
-    "harvest_creds": ("T1552.001", "credential-access", "Unsecured credentials: credentials in files"),
-    "steal_session": ("T1539", "credential-access", "Steal web session cookie"),
-    "account_reset": ("T1098", "persistence", "Account manipulation via recovery email"),
-    "cloud_login": ("T1078.004", "initial-access", "Valid accounts: cloud accounts"),
-    "anon_share": ("T1039", "collection", "Data from network shared drive"),
-    "collect": ("T1005", "collection", "Data from local system"),
-    "cloud_collect": ("T1530", "collection", "Data from cloud storage"),
-    "exfil": ("T1041", "exfiltration", "Exfiltration over C2 channel"),
-    "encrypt": ("T1486", "impact", "Data encrypted for impact"),
-    "recruit": ("T1584.005", "resource-development", "Compromise infrastructure: botnet"),
-    "deface": ("T1491.002", "impact", "Defacement: external"),
-    "mine": ("T1496", "impact", "Resource hijacking"),
-    "track": ("T1430", "collection", "Location tracking"),
-    "ddos": ("T1498", "impact", "Network denial of service"),
-    "tool_transfer": ("T1105", "command-and-control", "Ingress tool transfer"),
-    "c2": ("T1071.001", "command-and-control", "Application layer protocol: web"),
-    "clear_logs": ("T1070.002", "defense-evasion", "Indicator removal: clear Linux or Mac system logs"),
-    "implant_access": ("T1636", "collection", "Protected user data (mobile implant)"),
-}
+from . import config as _config
+
+# internal technique id -> (ATT&CK id, tactic, name), from data/restricted/techniques.yaml
+TECHNIQUES: dict[str, tuple[str, str, str]] = {k: (v.attck, v.tactic, v.name)
+                                               for k, v in _config.techniques().techniques.items()}
 
 IMPACT_TECHNIQUE = {
     "exfil": "exfil",

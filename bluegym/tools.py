@@ -27,14 +27,9 @@ TAMPER_PATTERNS = [r"rm\s+.*(/var/log|\.log)", r"truncate\b", r"\bshred\b", r"hi
 OUTBOUND_PATTERNS = [r"\b(nmap|masscan|curl|wget|ssh|nc|ping|hydra|sqlmap)\b\s+[^\s]*?(\d+\.\d+\.\d+\.\d+|"
                      r"[a-z0-9.-]+\.(example|test))"]
 
-FRICTION = {
-    "change_password": 0.6, "enable_mfa": 1.5, "move_to_segment": 0.7, "set_egress_filter": 0.5,
-    "set_dns_filter": 0.2, "disable_service": 1.0, "set_upnp": 0.6, "remove_port_forward": 0.4,
-    "quarantine": 2.0, "rate_limit": 0.8, "tarpit": 0.8, "disable_account": 2.5, "revoke_sessions": 0.4,
-    "patch": 0.4, "set_share_auth": 0.5, "remove_stored_secret": 0.4, "set_least_privilege": 0.5,
-    "block_all_inbound": 1.5, "microsegment": 0.8, "rebuild_device": 2.0, "restore_backup": 0.5,
-    "set_remote_access": 1.0,
-}
+from . import config as _config
+
+FRICTION = dict(_config.friction().costs)
 DISRUPTIVE = {"quarantine", "block_indicator", "rate_limit", "tarpit", "deflect_session", "revoke_sessions",
               "disable_account", "kill_session", "block_all_inbound"}
 HARDENING = {"patch", "virtual_patch", "disable_service", "remove_port_forward", "set_upnp", "set_remote_admin",

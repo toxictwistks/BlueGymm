@@ -28,8 +28,9 @@ from .actors import Actor, domain_style_of, pick
 from .deception import Decoy, tells
 from .world import INTERNET, pos_order
 
-TACTIC_ORDER = ["reconnaissance", "initial-access", "credential-access", "discovery", "lateral-movement",
-                "collection", "exfiltration", "impact"]
+from . import config as _config
+
+TACTIC_ORDER = list(_config.techniques().tactic_order)
 TACTIC_OF = {
     "scan_external": "reconnaissance", "exploit_public": "initial-access", "default_login": "initial-access",
     "brute_login": "credential-access", "cred_stuffing": "credential-access", "phish_creds": "initial-access",
@@ -72,15 +73,7 @@ def fit_transitions(sequences: list[list[str]], alpha: float = 1.0) -> dict[str,
     return out
 
 
-BASE_DURATION = {
-    "scan_external": (5, 15), "scan_internal": (5, 15), "share_discovery": (3, 8), "file_discovery": (5, 15),
-    "exploit_public": (3, 10), "default_login": (1, 4), "brute_login": (15, 40), "cred_stuffing": (10, 30),
-    "phish_creds": (60, 180), "valid_login": (2, 5), "remote_service": (2, 6), "exploit_internal": (5, 12),
-    "harvest_creds": (5, 12), "steal_session": (5, 10), "account_reset": (5, 15), "cloud_login": (2, 5),
-    "anon_share": (10, 25), "collect": (10, 25), "cloud_collect": (10, 30), "exfil": (10, 30),
-    "encrypt": (20, 60), "recruit": (2, 6), "deface": (5, 12), "mine": (3, 8), "track": (2, 5), "ddos": (30, 60),
-    "clear_logs": (1, 3),
-}
+BASE_DURATION = {k: tuple(v.duration) for k, v in _config.techniques().techniques.items()}
 INBOUND = {"scan_external", "exploit_public", "default_login", "brute_login", "valid_login"}
 NOISY = {"brute_login", "scan_external", "scan_internal", "cred_stuffing"}
 

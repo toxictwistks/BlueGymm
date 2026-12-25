@@ -295,3 +295,9 @@ def test_drills_score_in_unit_interval():
             out = run_drill(name, agent, seed=2)
             assert 0.0 <= out["drill_score"] <= 1.0
     assert run_drill("hardening", OracleAgent, seed=2)["drill_score"] > run_drill("hardening", Idle, seed=2)["drill_score"]
+
+
+def test_data_files_load_and_cross_check():
+    from bluegym import config
+    s = config.validate_all()
+    assert s["actors"] >= 8 and s["techniques"] >= 30 and s["tiers"] == 4 and s["cards"] == 5

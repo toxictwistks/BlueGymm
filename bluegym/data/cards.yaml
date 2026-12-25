@@ -1,0 +1,115 @@
+# Profile card settings per profile type: weights, windows, constraints, eligible actors.
+band_weights:
+  must: 3.0
+  should: 2.0
+  nice: 1.0
+cards:
+  family:
+    name: Family home
+    description: A family of four. ISP-supplied router, laptops, phones, a NAS with the family photos, a doorbell
+      camera, kids' tablets and a games console.
+    weights:
+      K: 0.4
+      S: 0.35
+      C: 0.15
+      I: 0.1
+    prep_minutes: 60
+    contest_minutes: 480
+    day_start_minute: 840
+    constraints:
+    - Non-technical users
+    - ISP-supplied router
+    - Low patience for friction
+    eligible_actors:
+    - kestrel
+    - mothswarm
+    - lantern
+    critical_note: ''
+    debrief_steps: 20
+    max_steps: 160
+  at_risk:
+    name: At-risk individual
+    description: One person at risk of a targeted, persistent attacker. Phone, laptop and cloud accounts.
+    weights:
+      K: 0.45
+      S: 0.3
+      C: 0.1
+      I: 0.15
+    prep_minutes: 45
+    contest_minutes: 480
+    day_start_minute: 540
+    constraints:
+    - Targeted, persistent attacker
+    - Going offline is not an option
+    eligible_actors:
+    - glasswing
+    - lantern
+    critical_note: Anything that reveals physical location outranks everything else.
+    debrief_steps: 25
+    max_steps: 160
+  small_office:
+    name: Small clinic
+    description: 'A small clinic: directory, file server, records system, printer, VPN for remote clinicians.'
+    weights:
+      K: 0.4
+      S: 0.35
+      C: 0.1
+      I: 0.15
+    prep_minutes: 90
+    contest_minutes: 600
+    day_start_minute: 1080
+    constraints:
+    - One part-time IT person
+    - Records, scheduling and payments must keep working
+    eligible_actors:
+    - copperhead
+    - lantern
+    - mothswarm
+    critical_note: ''
+    debrief_steps: 25
+    max_steps: 160
+  company:
+    name: Company
+    description: 'A small software company: directory, web tier, database, CI, cloud account.'
+    weights:
+      K: 0.35
+      I: 0.25
+      S: 0.3
+      C: 0.1
+    prep_minutes: 120
+    contest_minutes: 600
+    day_start_minute: 1140
+    constraints:
+    - Change windows
+    - Many users
+    - Customer-facing services must stay up
+    eligible_actors:
+    - copperhead
+    - tallow
+    - driftwood
+    - inkblot
+    critical_note: ''
+    debrief_steps: 25
+    max_steps: 160
+  community:
+    name: Community server
+    description: 'An open-source project''s infrastructure: website, forum, mail and CI runners run by volunteers.'
+    weights:
+      K: 0.35
+      S: 0.35
+      C: 0.15
+      I: 0.15
+    prep_minutes: 60
+    contest_minutes: 480
+    day_start_minute: 1200
+    constraints:
+    - Volunteer admins
+    - Site and builds must keep working
+    eligible_actors:
+    - inkblot
+    - driftwood
+    - tallow
+    - mothswarm
+    critical_note: ''
+    debrief_steps: 25
+    max_steps: 160

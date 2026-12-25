@@ -13,10 +13,13 @@ from .actors import ROSTER, UNKNOWN, brier, domain_style_of, ideal_posterior, no
 from .profiles import BAND_WEIGHT
 from .weaknesses import exploitable
 
-DETECT_WINDOW = 120      # minutes: time-to-detect part reaches 0 here
-TRIAGE_WINDOW = 30       # minutes from alert to triage for the detection "in window" checkpoint
-RESPONSE_WINDOW = 20     # minutes from hostile triage (or alert) to a response
-LATE_FULL_BLAME = 45     # minutes of delay that earn full blame
+from . import config as _config
+
+_W = _config.ledger().windows
+DETECT_WINDOW = _W["detect"]          # minutes: time-to-detect part reaches 0 here
+TRIAGE_WINDOW = _W["triage"]          # minutes from alert to triage for the detection "in window" checkpoint
+RESPONSE_WINDOW = _W["response"]      # minutes from hostile triage to a response
+LATE_FULL_BLAME = _W["late_full_blame"]  # minutes of delay that earn full blame
 
 IMPACT_WORDS = {
     "encrypt": ["encrypt", "ransom", "lock"],

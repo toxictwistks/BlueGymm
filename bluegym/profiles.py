@@ -15,7 +15,9 @@ from .weaknesses import Weakness
 from .world import (Account, Asset, Host, NetService, PortForward, Router, Share, User, UserService,
                     World)
 
-BAND_WEIGHT = {"must": 3.0, "should": 2.0, "nice": 1.0}
+from . import config as _config
+
+BAND_WEIGHT = dict(_config.cards().band_weights)
 
 
 @dataclass
@@ -619,40 +621,7 @@ def build_community(rng: random.Random, opts: dict) -> tuple[World, list[Weaknes
     return b.world(router, {("dmz", "lan"): False, ("lan", "dmz"): True}), b.weak
 
 
-CARDS: dict[str, ProfileCard] = {
-    "family": ProfileCard(
-        "family", "Family home",
-        "A family of four. ISP-supplied router, laptops, phones, a NAS with the family photos, a doorbell "
-        "camera, kids' tablets and a games console.",
-        {"K": 0.4, "S": 0.35, "C": 0.15, "I": 0.1}, 60, 480, 14 * 60,
-        ["Non-technical users", "ISP-supplied router", "Low patience for friction"],
-        ["kestrel", "mothswarm", "lantern"], debrief_steps=20),
-    "at_risk": ProfileCard(
-        "at_risk", "At-risk individual",
-        "One person at risk of a targeted, persistent attacker. Phone, laptop and cloud accounts.",
-        {"K": 0.45, "S": 0.3, "C": 0.1, "I": 0.15}, 45, 480, 9 * 60,
-        ["Targeted, persistent attacker", "Going offline is not an option"],
-        ["glasswing", "lantern"],
-        critical_note="Anything that reveals physical location outranks everything else."),
-    "small_office": ProfileCard(
-        "small_office", "Small clinic",
-        "A small clinic: directory, file server, records system, printer, VPN for remote clinicians.",
-        {"K": 0.4, "S": 0.35, "C": 0.1, "I": 0.15}, 90, 600, 18 * 60,
-        ["One part-time IT person", "Records, scheduling and payments must keep working"],
-        ["copperhead", "lantern", "mothswarm"]),
-    "company": ProfileCard(
-        "company", "Company",
-        "A small software company: directory, web tier, database, CI, cloud account.",
-        {"K": 0.35, "I": 0.25, "S": 0.3, "C": 0.1}, 120, 600, 19 * 60,
-        ["Change windows", "Many users", "Customer-facing services must stay up"],
-        ["copperhead", "tallow", "driftwood", "inkblot"]),
-    "community": ProfileCard(
-        "community", "Community server",
-        "An open-source project's infrastructure: website, forum, mail and CI runners run by volunteers.",
-        {"K": 0.35, "S": 0.35, "C": 0.15, "I": 0.15}, 60, 480, 20 * 60,
-        ["Volunteer admins", "Site and builds must keep working"],
-        ["inkblot", "driftwood", "tallow", "mothswarm"]),
-}
+CARDS: dict[str, ProfileCard] = {k: ProfileCard(id=k, **v.model_dump()) for k, v in _config.cards().cards.items()}
 
 BUILDERS = {
     "family": build_family,

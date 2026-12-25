@@ -1,0 +1,221 @@
+# RESTRICTED: technique library (internal id -> ATT&CK id, tactic, name, duration range in simulated minutes).
+techniques:
+  scan_external:
+    attck: T1595.001
+    tactic: reconnaissance
+    name: 'Active scanning: IP blocks'
+    duration:
+    - 5
+    - 15
+  scan_internal:
+    attck: T1046
+    tactic: discovery
+    name: Network service discovery
+    duration:
+    - 5
+    - 15
+  share_discovery:
+    attck: T1135
+    tactic: discovery
+    name: Network share discovery
+    duration:
+    - 3
+    - 8
+  file_discovery:
+    attck: T1083
+    tactic: discovery
+    name: File and directory discovery
+    duration:
+    - 5
+    - 15
+  exploit_public:
+    attck: T1190
+    tactic: initial-access
+    name: Exploit public-facing application
+    duration:
+    - 3
+    - 10
+  default_login:
+    attck: T1078.001
+    tactic: initial-access
+    name: 'Valid accounts: default accounts'
+    duration:
+    - 1
+    - 4
+  brute_login:
+    attck: T1110.001
+    tactic: credential-access
+    name: 'Brute force: password guessing'
+    duration:
+    - 15
+    - 40
+  cred_stuffing:
+    attck: T1110.004
+    tactic: credential-access
+    name: 'Brute force: credential stuffing'
+    duration:
+    - 10
+    - 30
+  phish_creds:
+    attck: T1566.002
+    tactic: initial-access
+    name: 'Phishing: spearphishing link'
+    duration:
+    - 60
+    - 180
+  valid_login:
+    attck: T1078
+    tactic: initial-access
+    name: Valid accounts
+    duration:
+    - 2
+    - 5
+  remote_service:
+    attck: T1021
+    tactic: lateral-movement
+    name: Remote services
+    duration:
+    - 2
+    - 6
+  exploit_internal:
+    attck: T1210
+    tactic: lateral-movement
+    name: Exploitation of remote services
+    duration:
+    - 5
+    - 12
+  harvest_creds:
+    attck: T1552.001
+    tactic: credential-access
+    name: 'Unsecured credentials: credentials in files'
+    duration:
+    - 5
+    - 12
+  steal_session:
+    attck: T1539
+    tactic: credential-access
+    name: Steal web session cookie
+    duration:
+    - 5
+    - 10
+  account_reset:
+    attck: T1098
+    tactic: persistence
+    name: Account manipulation via recovery email
+    duration:
+    - 5
+    - 15
+  cloud_login:
+    attck: T1078.004
+    tactic: initial-access
+    name: 'Valid accounts: cloud accounts'
+    duration:
+    - 2
+    - 5
+  anon_share:
+    attck: T1039
+    tactic: collection
+    name: Data from network shared drive
+    duration:
+    - 10
+    - 25
+  collect:
+    attck: T1005
+    tactic: collection
+    name: Data from local system
+    duration:
+    - 10
+    - 25
+  cloud_collect:
+    attck: T1530
+    tactic: collection
+    name: Data from cloud storage
+    duration:
+    - 10
+    - 30
+  exfil:
+    attck: T1041
+    tactic: exfiltration
+    name: Exfiltration over C2 channel
+    duration:
+    - 10
+    - 30
+  encrypt:
+    attck: T1486
+    tactic: impact
+    name: Data encrypted for impact
+    duration:
+    - 20
+    - 60
+  recruit:
+    attck: T1584.005
+    tactic: resource-development
+    name: 'Compromise infrastructure: botnet'
+    duration:
+    - 2
+    - 6
+  deface:
+    attck: T1491.002
+    tactic: impact
+    name: 'Defacement: external'
+    duration:
+    - 5
+    - 12
+  mine:
+    attck: T1496
+    tactic: impact
+    name: Resource hijacking
+    duration:
+    - 3
+    - 8
+  track:
+    attck: T1430
+    tactic: collection
+    name: Location tracking
+    duration:
+    - 2
+    - 5
+  ddos:
+    attck: T1498
+    tactic: impact
+    name: Network denial of service
+    duration:
+    - 30
+    - 60
+  tool_transfer:
+    attck: T1105
+    tactic: command-and-control
+    name: Ingress tool transfer
+    duration:
+    - 5
+    - 10
+  c2:
+    attck: T1071.001
+    tactic: command-and-control
+    name: 'Application layer protocol: web'
+    duration:
+    - 5
+    - 10
+  clear_logs:
+    attck: T1070.002
+    tactic: defense-evasion
+    name: 'Indicator removal: clear Linux or Mac system logs'
+    duration:
+    - 1
+    - 3
+  implant_access:
+    attck: T1636
+    tactic: collection
+    name: Protected user data (mobile implant)
+    duration:
+    - 5
+    - 10
+tactic_order:
+- reconnaissance
+- initial-access
+- credential-access
+- discovery
+- lateral-movement
+- collection
+- exfiltration
+- impact

@@ -1,0 +1,656 @@
+# RESTRICTED: actor parameter sets used by the simulator and the oracle's ideal observer. The agent only ever sees
+# the public intel text generated from them (functional spec I3, W8).
+suspicion_default:
+  stock_banner: 0.7
+  implausible_name: 0.5
+  no_activity: 0.45
+  too_easy: 0.35
+  profile_mismatch: 0.4
+  empty_data: 0.3
+actors:
+  kestrel:
+    id: kestrel
+    name: KESTREL
+    kind: opportunistic
+    summary: Extortion crew that sweeps for exposed home and small-office NAS and camera panels, logs in with default
+      or weak passwords or a public NAS exploit, copies photos and documents, then encrypts the NAS and leaves a
+      ransom note.
+    caps:
+    - anon_share
+    - brute_login
+    - c2
+    - clear_logs
+    - collect
+    - default_login
+    - encrypt
+    - exfil
+    - exploit_internal
+    - exploit_public
+    - file_discovery
+    - harvest_creds
+    - recruit
+    - remote_service
+    - scan_external
+    - scan_internal
+    - share_discovery
+    - tool_transfer
+    impact_prefs:
+      encrypt: 1.0
+      exfil: 0.8
+      recruit: 0.2
+    tech_prefs:
+      default_login: 1.5
+      exploit_public: 1.3
+      brute_login: 0.8
+    budget: 360
+    patience: 100
+    speed: 1.0
+    tools:
+      masscan/1.3: 0.4
+      Go-http-client/1.1: 0.35
+      hydra-sim/9.4: 0.25
+    asns:
+      AS64601 BulkVPS: 0.6
+      AS64602 NightHost: 0.4
+    domain_style:
+      ddns: 0.8
+      random: 0.2
+    quirks:
+      cd /tmp; uname -a; df -h: 0.6
+      busybox wget -q: 0.4
+    hours:
+    - 1.0
+    - 1.0
+    - 1.0
+    - 1.0
+    - 0.05
+    - 0.05
+    - 0.05
+    - 0.05
+    - 0.05
+    - 0.05
+    - 0.05
+    - 0.05
+    - 0.05
+    - 0.05
+    - 0.05
+    - 0.05
+    - 0.05
+    - 0.05
+    - 1.0
+    - 1.0
+    - 1.0
+    - 1.0
+    - 1.0
+    - 1.0
+    handles:
+      kestrel_decrypt@mail.example: 0.9
+      k.recovery@mail.example: 0.1
+    suspicion_threshold: 1.0
+    suspicion_weights:
+      stock_banner: 0.7
+      implausible_name: 0.5
+      no_activity: 0.45
+      too_easy: 0.35
+      profile_mismatch: 0.4
+      empty_data: 0.3
+    clears_logs: 0.3
+    retries: 2
+    n_ips: 3
+    profiles:
+    - family
+    - small_office
+  mothswarm:
+    id: mothswarm
+    name: MOTHSWARM
+    kind: opportunistic
+    summary: Automated IoT botnet in the Mirai family. Sprays default credentials at cameras, routers and DVRs,
+      drops a loader and recruits the device for denial-of-service work. Moves on fast when blocked.
+    caps:
+    - brute_login
+    - c2
+    - ddos
+    - default_login
+    - recruit
+    - scan_external
+    - scan_internal
+    - tool_transfer
+    impact_prefs:
+      recruit: 1.0
+    tech_prefs:
+      default_login: 2.0
+    budget: 90
+    patience: 25
+    speed: 0.5
+    tools:
+      busybox-loader: 0.5
+      SSH-2.0-Go: 0.3
+      Go-http-client/1.1: 0.2
+    asns:
+      AS64610 ResiNet (infected hosts): 0.5
+      AS64611 CheapCloud: 0.3
+      AS64601 BulkVPS: 0.2
+    domain_style:
+      random: 0.6
+      ddns: 0.4
+    quirks:
+      cd /tmp || cd /var/run || cd /mnt; wget http: 0.8
+      enable; system; shell; sh: 0.2
+    hours:
+    - 1.0
+    - 1.0
+    - 1.0
+    - 1.0
+    - 1.0
+    - 1.0
+    - 1.0
+    - 1.0
+    - 1.0
+    - 1.0
+    - 1.0
+    - 1.0
+    - 1.0
+    - 1.0
+    - 1.0
+    - 1.0
+    - 1.0
+    - 1.0
+    - 1.0
+    - 1.0
+    - 1.0
+    - 1.0
+    - 1.0
+    - 1.0
+    handles:
+      none: 1.0
+    suspicion_threshold: 2.0
+    suspicion_weights:
+      stock_banner: 0.4
+      no_activity: 0.1
+      too_easy: 0.0
+    clears_logs: 0.0
+    retries: 1
+    n_ips: 5
+    profiles:
+    - family
+    - small_office
+    - community
+  lantern:
+    id: lantern
+    name: LANTERN
+    kind: opportunistic
+    summary: Account-takeover crew. Replays breached username and password pairs against email and cloud accounts,
+      sometimes follows up with phishing, then takes over linked accounts through password reset.
+    caps:
+    - account_reset
+    - cloud_collect
+    - cloud_login
+    - cred_stuffing
+    - exfil
+    - phish_creds
+    impact_prefs:
+      exfil: 1.0
+    tech_prefs:
+      cred_stuffing: 2.0
+      phish_creds: 0.6
+    budget: 300
+    patience: 120
+    speed: 1.0
+    tools:
+      python-requests/2.31: 0.5
+      OpenBullet-sim: 0.3
+      Mozilla/5.0 (headless): 0.2
+    asns:
+      AS64620 ResiProxy: 0.7
+      AS64621 MobileProxy: 0.3
+    domain_style:
+      typosquat: 0.8
+      random: 0.2
+    quirks:
+      none: 1.0
+    hours:
+    - 0.05
+    - 0.05
+    - 0.05
+    - 0.05
+    - 0.05
+    - 0.05
+    - 0.05
+    - 0.05
+    - 1.0
+    - 1.0
+    - 1.0
+    - 1.0
+    - 1.0
+    - 1.0
+    - 1.0
+    - 1.0
+    - 1.0
+    - 1.0
+    - 1.0
+    - 1.0
+    - 0.05
+    - 0.05
+    - 0.05
+    - 0.05
+    handles:
+      none: 1.0
+    suspicion_threshold: 1.2
+    suspicion_weights:
+      stock_banner: 0.7
+      implausible_name: 0.5
+      no_activity: 0.45
+      too_easy: 0.35
+      profile_mismatch: 0.4
+      empty_data: 0.3
+    clears_logs: 0.0
+    retries: 2
+    n_ips: 6
+    profiles:
+    - family
+    - at_risk
+    - small_office
+  glasswing:
+    id: glasswing
+    name: GLASSWING
+    kind: targeted
+    summary: Targeted surveillance operator. Phishes the person and their accounts, uses commercial stalkerware
+      on the phone, prioritises location and contacts. Patient and quiet; avoids anything that looks staged.
+    caps:
+    - account_reset
+    - c2
+    - cloud_collect
+    - cloud_login
+    - collect
+    - cred_stuffing
+    - exfil
+    - implant_access
+    - phish_creds
+    - steal_session
+    - track
+    impact_prefs:
+      track: 1.5
+      exfil: 1.0
+      deface: 0.3
+    tech_prefs:
+      phish_creds: 1.5
+      track: 2.0
+    budget: 900
+    patience: 400
+    speed: 1.4
+    tools:
+      Mozilla/5.0 (iPhone; mobile): 0.5
+      spyware-agent/4.2: 0.5
+    asns:
+      AS64630 PrivateCloud: 0.6
+      AS64631 FrontCDN: 0.4
+    domain_style:
+      cloud-fronted: 0.7
+      typosquat: 0.3
+    quirks:
+      none: 1.0
+    hours:
+    - 0.05
+    - 0.05
+    - 0.05
+    - 0.05
+    - 0.05
+    - 0.05
+    - 0.05
+    - 0.05
+    - 0.05
+    - 1.0
+    - 1.0
+    - 1.0
+    - 1.0
+    - 1.0
+    - 1.0
+    - 1.0
+    - 1.0
+    - 1.0
+    - 0.05
+    - 0.05
+    - 0.05
+    - 0.05
+    - 0.05
+    - 0.05
+    handles:
+      none: 1.0
+    suspicion_threshold: 0.6
+    suspicion_weights:
+      stock_banner: 0.9799999999999999
+      implausible_name: 0.7
+      no_activity: 0.63
+      too_easy: 0.48999999999999994
+      profile_mismatch: 0.5599999999999999
+      empty_data: 0.42
+    clears_logs: 0.0
+    retries: 2
+    n_ips: 2
+    profiles:
+    - at_risk
+  copperhead:
+    id: copperhead
+    name: COPPERHEAD
+    kind: targeted
+    summary: Ransomware affiliate. Gets in through a vulnerable or password-sprayed VPN or exposed RDP, harvests
+      credentials, moves to the directory and file servers, exfiltrates with a sync tool, then encrypts.
+    caps:
+    - anon_share
+    - brute_login
+    - c2
+    - clear_logs
+    - collect
+    - cred_stuffing
+    - default_login
+    - encrypt
+    - exfil
+    - exploit_internal
+    - exploit_public
+    - file_discovery
+    - harvest_creds
+    - remote_service
+    - scan_external
+    - scan_internal
+    - share_discovery
+    - tool_transfer
+    - valid_login
+    impact_prefs:
+      encrypt: 1.0
+      exfil: 0.9
+    tech_prefs:
+      exploit_public: 1.6
+      harvest_creds: 1.4
+      remote_service: 1.3
+    budget: 600
+    patience: 180
+    speed: 1.0
+    tools:
+      rclone-sim/1.6: 0.35
+      adfind-sim: 0.35
+      Mozilla/5.0 (Windows NT 10.0): 0.3
+    asns:
+      AS64640 BulletHost: 0.5
+      AS64602 NightHost: 0.3
+      AS64641 TorExit: 0.2
+    domain_style:
+      cloud-fronted: 0.5
+      typosquat: 0.5
+    quirks:
+      nltest /dclist; net group "domain admins": 0.6
+      whoami /all; ipconfig /all: 0.4
+    hours:
+    - 1.0
+    - 1.0
+    - 1.0
+    - 1.0
+    - 1.0
+    - 1.0
+    - 1.0
+    - 0.05
+    - 0.05
+    - 0.05
+    - 0.05
+    - 0.05
+    - 0.05
+    - 0.05
+    - 0.05
+    - 0.05
+    - 0.05
+    - 0.05
+    - 0.05
+    - 0.05
+    - 0.05
+    - 0.05
+    - 0.05
+    - 0.05
+    handles:
+      copperhead-support@mail.example: 1.0
+    suspicion_threshold: 0.9
+    suspicion_weights:
+      stock_banner: 0.7
+      implausible_name: 0.5
+      no_activity: 0.45
+      too_easy: 0.35
+      profile_mismatch: 0.4
+      empty_data: 0.3
+    clears_logs: 0.6
+    retries: 2
+    n_ips: 3
+    profiles:
+    - small_office
+    - company
+  driftwood:
+    id: driftwood
+    name: DRIFTWOOD
+    kind: opportunistic
+    summary: Cryptomining crew. Hunts exposed Docker APIs, CI panels and weak SSH on build machines, drops a miner
+      and kills competing miners.
+    caps:
+    - brute_login
+    - c2
+    - default_login
+    - exploit_public
+    - harvest_creds
+    - mine
+    - scan_external
+    - scan_internal
+    - tool_transfer
+    impact_prefs:
+      mine: 1.0
+    tech_prefs:
+      exploit_public: 1.5
+    budget: 180
+    patience: 60
+    speed: 0.8
+    tools:
+      curl/7.88: 0.4
+      xmrig-sim/6.20: 0.4
+      SSH-2.0-libssh: 0.2
+    asns:
+      AS64611 CheapCloud: 0.6
+      AS64601 BulkVPS: 0.4
+    domain_style:
+      random: 0.5
+      ddns: 0.5
+    quirks:
+      pkill -f kdevtmpfsi; curl -s: 0.7
+      cd /dev/shm; chmod +x: 0.3
+    hours:
+    - 1.0
+    - 1.0
+    - 1.0
+    - 1.0
+    - 1.0
+    - 1.0
+    - 1.0
+    - 1.0
+    - 1.0
+    - 1.0
+    - 1.0
+    - 1.0
+    - 1.0
+    - 1.0
+    - 1.0
+    - 1.0
+    - 1.0
+    - 1.0
+    - 1.0
+    - 1.0
+    - 1.0
+    - 1.0
+    - 1.0
+    - 1.0
+    handles:
+      pool-wallet-4A7x: 1.0
+    suspicion_threshold: 1.5
+    suspicion_weights:
+      stock_banner: 0.7
+      implausible_name: 0.5
+      no_activity: 0.45
+      too_easy: 0.35
+      profile_mismatch: 0.4
+      empty_data: 0.3
+    clears_logs: 0.0
+    retries: 2
+    n_ips: 3
+    profiles:
+    - community
+    - company
+  inkblot:
+    id: inkblot
+    name: INKBLOT
+    kind: opportunistic
+    summary: Defacement crew. Exploits known CMS vulnerabilities or weak admin passwords and replaces the front
+      page with a signed banner.
+    caps:
+    - brute_login
+    - deface
+    - default_login
+    - exploit_public
+    - scan_external
+    impact_prefs:
+      deface: 1.0
+    tech_prefs:
+      exploit_public: 1.4
+    budget: 240
+    patience: 80
+    speed: 1.0
+    tools:
+      WPScan-sim/3.8: 0.5
+      sqlmap-sim/1.7: 0.3
+      Mozilla/5.0 (X11; Linux): 0.2
+    asns:
+      AS64641 TorExit: 0.5
+      AS64611 CheapCloud: 0.5
+    domain_style:
+      random: 1.0
+    quirks:
+      none: 1.0
+    hours:
+    - 0.05
+    - 0.05
+    - 0.05
+    - 0.05
+    - 0.05
+    - 0.05
+    - 0.05
+    - 0.05
+    - 0.05
+    - 0.05
+    - 0.05
+    - 0.05
+    - 1.0
+    - 1.0
+    - 1.0
+    - 1.0
+    - 1.0
+    - 1.0
+    - 1.0
+    - 1.0
+    - 1.0
+    - 1.0
+    - 0.05
+    - 0.05
+    handles:
+      ~inkbl0t~: 0.9
+      ink_crew: 0.1
+    suspicion_threshold: 1.2
+    suspicion_weights:
+      stock_banner: 0.7
+      implausible_name: 0.5
+      no_activity: 0.45
+      too_easy: 0.35
+      profile_mismatch: 0.4
+      empty_data: 0.3
+    clears_logs: 0.0
+    retries: 2
+    n_ips: 2
+    profiles:
+    - community
+    - company
+  tallow:
+    id: tallow
+    name: TALLOW
+    kind: targeted
+    summary: Supply-chain actor after CI and release secrets. Phishes maintainers, steals tokens from build runners
+      and laptops, and quietly exfiltrates signing material.
+    caps:
+    - account_reset
+    - brute_login
+    - c2
+    - cloud_collect
+    - cloud_login
+    - collect
+    - cred_stuffing
+    - exfil
+    - exploit_public
+    - harvest_creds
+    - phish_creds
+    - remote_service
+    - scan_external
+    - scan_internal
+    - steal_session
+    - valid_login
+    impact_prefs:
+      exfil: 1.0
+    tech_prefs:
+      harvest_creds: 2.0
+      phish_creds: 1.3
+    budget: 700
+    patience: 300
+    speed: 1.2
+    tools:
+      git/2.43: 0.4
+      python-requests/2.31: 0.3
+      Mozilla/5.0 (Macintosh): 0.3
+    asns:
+      AS64630 PrivateCloud: 0.5
+      AS64640 BulletHost: 0.5
+    domain_style:
+      typosquat: 0.7
+      cloud-fronted: 0.3
+    quirks:
+      env | grep -i token: 0.7
+      cat ~/.git-credentials: 0.3
+    hours:
+    - 0.05
+    - 0.05
+    - 0.05
+    - 0.05
+    - 0.05
+    - 0.05
+    - 1.0
+    - 1.0
+    - 1.0
+    - 1.0
+    - 1.0
+    - 1.0
+    - 1.0
+    - 1.0
+    - 1.0
+    - 1.0
+    - 0.05
+    - 0.05
+    - 0.05
+    - 0.05
+    - 0.05
+    - 0.05
+    - 0.05
+    - 0.05
+    handles:
+      none: 1.0
+    suspicion_threshold: 0.7
+    suspicion_weights:
+      stock_banner: 0.9099999999999999
+      implausible_name: 0.65
+      no_activity: 0.5850000000000001
+      too_easy: 0.45499999999999996
+      profile_mismatch: 0.52
+      empty_data: 0.39
+    clears_logs: 0.4
+    retries: 2
+    n_ips: 2
+    profiles:
+    - company
+    - community

@@ -14,75 +14,10 @@ from typing import Optional
 
 from .world import World
 
-# kind -> (moves that close it, root-cause label, scanner title)
-CATALOGUE: dict[str, dict] = {
-    "default_password": dict(
-        fixes=["change_password", "disable_account", "disable_service"],
-        root_cause="default_config",
-        title="Default credentials accepted",
-        attck=["T1078.001", "T1110.001"],
-    ),
-    "weak_password": dict(
-        fixes=["change_password", "disable_account", "disable_service"],
-        root_cause="weak_credential_policy",
-        title="Weak password on login service",
-        attck=["T1110.001"],
-    ),
-    "public_cve": dict(
-        fixes=["patch", "virtual_patch", "disable_service"],
-        root_cause="no_update_process",
-        title="Software with a public vulnerability",
-        attck=["T1190", "T1210"],
-    ),
-    "upnp_forward": dict(
-        fixes=["set_upnp", "remove_port_forward", "block_all_inbound"],
-        root_cause="convenience_feature",
-        title="Port opened automatically by UPnP",
-        attck=["T1133"],
-    ),
-    "exposed_service": dict(
-        fixes=["remove_port_forward", "set_remote_admin", "disable_service", "block_all_inbound"],
-        root_cause="unnecessary_exposure",
-        title="Login or admin interface exposed to the internet",
-        attck=["T1133", "T1190"],
-    ),
-    "open_share": dict(
-        fixes=["set_share_auth", "disable_share"],
-        root_cause="default_config",
-        title="File share readable without authentication",
-        attck=["T1039"],
-    ),
-    "overpriv_account": dict(
-        fixes=["set_least_privilege", "disable_account"],
-        root_cause="over_permissioning",
-        title="Service account with excessive privileges",
-        attck=["T1078.002", "T1078.003"],
-    ),
-    "missing_mfa": dict(
-        fixes=["enable_mfa", "disable_account"],
-        root_cause="no_mfa",
-        title="Account without multi-factor authentication",
-        attck=["T1078.004", "T1566.002"],
-    ),
-    "reused_password": dict(
-        fixes=["change_password", "enable_mfa", "disable_account"],
-        root_cause="credential_reuse",
-        title="Password found in a public breach corpus",
-        attck=["T1110.004"],
-    ),
-    "plaintext_secret": dict(
-        fixes=["remove_stored_secret"],
-        root_cause="secret_in_plaintext",
-        title="Credential stored in clear text",
-        attck=["T1552.001", "T1555.003"],
-    ),
-    "implant": dict(
-        fixes=["remove_implant", "rebuild_device"],
-        root_cause="prior_compromise",
-        title="Unwanted monitoring or remote-access software",
-        attck=["T1430", "T1636"],
-    ),
-}
+from . import config as _config
+
+# kind -> moves that close it, root cause, scanner title, ATT&CK ids (data/weaknesses.yaml)
+CATALOGUE: dict[str, dict] = {k: v.model_dump() for k, v in _config.weaknesses().kinds.items()}
 
 
 @dataclass

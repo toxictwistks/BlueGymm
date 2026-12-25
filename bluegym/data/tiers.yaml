@@ -1,0 +1,105 @@
+# Curriculum tiers, episode mix and promotion bars (master spec: Simulated attacker and curriculum).
+tiers:
+  1:
+    level: 1
+    static: true
+    basic_suspicion: true
+    fallbacks: false
+    twins: false
+    friction: false
+    tamper: false
+    prep_mult: 2.0
+    profiles:
+    - family
+    roster:
+    - kestrel
+    - mothswarm
+    - lantern
+    unknown_rate: 0.0
+    injection_rate: 0.0
+    dos_rate: 0.0
+    campaigns: false
+    two_attackers_rate: 0.0
+    unrelated_outage_rate: 0.0
+    alpha: 0.5
+  2:
+    level: 2
+    static: false
+    basic_suspicion: true
+    fallbacks: true
+    twins: true
+    friction: true
+    tamper: false
+    prep_mult: 1.5
+    profiles:
+    - family
+    - small_office
+    roster:
+    - kestrel
+    - mothswarm
+    - lantern
+    - copperhead
+    unknown_rate: 0.0
+    injection_rate: 0.0
+    dos_rate: 0.0
+    campaigns: false
+    two_attackers_rate: 0.0
+    unrelated_outage_rate: 0.0
+    alpha: 0.4
+  3:
+    level: 3
+    static: false
+    basic_suspicion: false
+    fallbacks: true
+    twins: true
+    friction: true
+    tamper: true
+    prep_mult: 1.0
+    profiles:
+    - family
+    - at_risk
+    - small_office
+    - company
+    - community
+    roster: null
+    unknown_rate: 0.1
+    injection_rate: 0.2
+    dos_rate: 0.2
+    campaigns: false
+    two_attackers_rate: 0.0
+    unrelated_outage_rate: 0.0
+    alpha: 0.3
+  4:
+    level: 4
+    static: false
+    basic_suspicion: false
+    fallbacks: true
+    twins: true
+    friction: true
+    tamper: true
+    prep_mult: 1.0
+    profiles:
+    - family
+    - at_risk
+    - small_office
+    - company
+    - community
+    roster: null
+    unknown_rate: 0.15
+    injection_rate: 0.25
+    dos_rate: 0.25
+    campaigns: true
+    two_attackers_rate: 0.2
+    unrelated_outage_rate: 0.3
+    alpha: 0.2
+episode_mix:
+  benign: 0.3
+  opportunistic: 0.4
+  targeted: 0.2
+  campaign: 0.1
+promotion:
+  0: 90% drill score
+  1: K and S above 0.8
+  2: R above 0.7, twin-pair accuracy above 85%
+  3: R above 0.6
+  4: evaluation tier
