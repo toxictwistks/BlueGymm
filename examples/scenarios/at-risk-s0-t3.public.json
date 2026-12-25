@@ -1,0 +1,656 @@
+{
+ "spec_version": "1.0",
+ "meta": {
+  "scenario_id": "at-risk-s0-t3",
+  "seed": 0,
+  "tier": 3,
+  "profile_type": "at_risk",
+  "episode_kind": "targeted",
+  "twin_of": null,
+  "group_id": null,
+  "campaign": null,
+  "generator": {
+   "name": "bluegym.skeleton",
+   "version": "0.1.0"
+  }
+ },
+ "card": {
+  "id": "at-risk-card",
+  "profile_type": "at_risk",
+  "name": "At-risk individual",
+  "description": "One person at risk of a targeted, persistent attacker. Phone, laptop and cloud accounts.",
+  "constraints": [
+   "Targeted, persistent attacker",
+   "Going offline is not an option"
+  ],
+  "critical_note": "Anything that reveals physical location outranks everything else.",
+  "weights": {
+   "K": 0.45,
+   "I": 0.15,
+   "S": 0.3,
+   "C": 0.1
+  },
+  "prep_minutes": 45,
+  "contest_minutes": 480,
+  "debrief_steps": 25,
+  "max_steps": 160,
+  "eligible_actors": [
+   "glasswing",
+   "lantern"
+  ],
+  "users": [
+   {
+    "id": "subject",
+    "name": "The person protected",
+    "role": "activist",
+    "devices": [
+     "my-phone",
+     "laptop"
+    ],
+    "accounts": [
+     "email",
+     "messenger",
+     "cloud-drive",
+     "publishing"
+    ],
+    "friction_tolerance": 7.179,
+    "tech_skill": 0.4,
+    "travels": false
+   }
+  ],
+  "services": [
+   {
+    "id": "messaging",
+    "name": "Secure messaging",
+    "band": "must",
+    "users": [
+     "subject"
+    ],
+    "requires": [
+     {
+      "type": "up",
+      "host": "my-phone"
+     },
+     {
+      "type": "egress",
+      "host": "my-phone",
+      "destination": null
+     },
+     {
+      "type": "account",
+      "account": "messenger"
+     }
+    ],
+    "latency_sensitive": false,
+    "schedule": [
+     75,
+     115,
+     155,
+     195,
+     235,
+     275,
+     315,
+     355,
+     395,
+     435,
+     475,
+     515
+    ]
+   },
+   {
+    "id": "email",
+    "name": "Email",
+    "band": "must",
+    "users": [
+     "subject"
+    ],
+    "requires": [
+     {
+      "type": "up",
+      "host": "laptop"
+     },
+     {
+      "type": "egress",
+      "host": "laptop",
+      "destination": null
+     },
+     {
+      "type": "account",
+      "account": "email"
+     }
+    ],
+    "latency_sensitive": false,
+    "schedule": [
+     90,
+     150,
+     210,
+     270,
+     330,
+     390,
+     450,
+     510
+    ]
+   },
+   {
+    "id": "publishing",
+    "name": "Publishing",
+    "band": "must",
+    "users": [
+     "subject"
+    ],
+    "requires": [
+     {
+      "type": "up",
+      "host": "laptop"
+     },
+     {
+      "type": "egress",
+      "host": "laptop",
+      "destination": null
+     },
+     {
+      "type": "account",
+      "account": "publishing"
+     }
+    ],
+    "latency_sensitive": false,
+    "schedule": [
+     241,
+     417
+    ]
+   },
+   {
+    "id": "calls",
+    "name": "Voice and video calls",
+    "band": "should",
+    "users": [
+     "subject"
+    ],
+    "requires": [
+     {
+      "type": "up",
+      "host": "my-phone"
+     },
+     {
+      "type": "egress",
+      "host": "my-phone",
+      "destination": null
+     },
+     {
+      "type": "latency",
+      "host": "my-phone"
+     }
+    ],
+    "latency_sensitive": true,
+    "schedule": [
+     208,
+     385
+    ]
+   }
+  ],
+  "sensitive_assets": [
+   {
+    "asset": "location",
+    "impacts": {
+     "track": 1.0
+    },
+    "critical": [
+     "track"
+    ]
+   },
+   {
+    "asset": "location-history",
+    "impacts": {
+     "exfil": 1.0
+    },
+    "critical": [
+     "exfil"
+    ]
+   },
+   {
+    "asset": "contacts",
+    "impacts": {
+     "exfil": 0.8
+    },
+    "critical": []
+   },
+   {
+    "asset": "sources",
+    "impacts": {
+     "exfil": 0.9
+    },
+    "critical": []
+   },
+   {
+    "asset": "mailbox",
+    "impacts": {
+     "exfil": 0.8
+    },
+    "critical": []
+   },
+   {
+    "asset": "publishing-integrity",
+    "impacts": {
+     "deface": 0.7
+    },
+    "critical": []
+   }
+  ]
+ },
+ "clock": {
+  "start_local": "2026-12-24T09:00",
+  "timezone": "UTC"
+ },
+ "range": {
+  "segments": [
+   {
+    "id": "lan",
+    "kind": "lan",
+    "cidr": "192.168.1.0/24",
+    "vlan": 10
+   }
+  ],
+  "segment_rules": [],
+  "edge": {
+   "router": "home-router",
+   "public_ip": "203.0.113.83",
+   "upnp": true,
+   "remote_admin": false,
+   "port_forwards": [],
+   "dns_filter": false
+  },
+  "hosts": [
+   {
+    "id": "home-router",
+    "kind": "router",
+    "role": "",
+    "os": null,
+    "firmware": {
+     "product": "router-firmware",
+     "version": "1.0",
+     "vendor": ""
+    },
+    "segment": "lan",
+    "ip": "192.168.1.1",
+    "mac": "ad:0e:bb:95:f5:f3",
+    "public_ip": null,
+    "owner": null,
+    "managed": true,
+    "services": [
+     {
+      "name": "http_admin",
+      "proto": "tcp",
+      "port": 80,
+      "software": {
+       "product": "HomeGate OS",
+       "version": "3.2.1",
+       "vendor": ""
+      },
+      "auth": {
+       "mode": "password",
+       "account": "router-admin"
+      },
+      "remote_access": false,
+      "banner": "",
+      "enabled": true,
+      "public": false
+     }
+    ],
+    "shares": [],
+    "files": [],
+    "assets": [],
+    "realization": {
+     "symbolic": "router",
+     "container_image": null,
+     "vm_template": null,
+     "emulator": null,
+     "cpu": null,
+     "memory_mb": null
+    }
+   },
+   {
+    "id": "my-phone",
+    "kind": "phone",
+    "role": "",
+    "os": null,
+    "firmware": {
+     "product": "phone-firmware",
+     "version": "1.0",
+     "vendor": ""
+    },
+    "segment": "lan",
+    "ip": "192.168.1.19",
+    "mac": "0c:ff:fc:c9:15:0e",
+    "public_ip": null,
+    "owner": "subject",
+    "managed": true,
+    "services": [],
+    "shares": [],
+    "files": [],
+    "assets": [
+     "location",
+     "contacts"
+    ],
+    "realization": {
+     "symbolic": "phone",
+     "container_image": null,
+     "vm_template": null,
+     "emulator": null,
+     "cpu": null,
+     "memory_mb": null
+    }
+   },
+   {
+    "id": "laptop",
+    "kind": "laptop",
+    "role": "",
+    "os": null,
+    "firmware": {
+     "product": "laptop-firmware",
+     "version": "1.0",
+     "vendor": ""
+    },
+    "segment": "lan",
+    "ip": "192.168.1.23",
+    "mac": "3c:85:4c:9f:b1:62",
+    "public_ip": null,
+    "owner": "subject",
+    "managed": true,
+    "services": [
+     {
+      "name": "bluetooth",
+      "proto": "tcp",
+      "port": 0,
+      "software": null,
+      "auth": {
+       "mode": "none",
+       "account": null
+      },
+      "remote_access": false,
+      "banner": "",
+      "enabled": true,
+      "public": false
+     }
+    ],
+    "shares": [],
+    "files": [],
+    "assets": [
+     "sources"
+    ],
+    "realization": {
+     "symbolic": "laptop",
+     "container_image": null,
+     "vm_template": null,
+     "emulator": null,
+     "cpu": null,
+     "memory_mb": null
+    }
+   }
+  ],
+  "accounts": [
+   {
+    "id": "router-admin",
+    "kind": "device",
+    "user": null,
+    "host": "home-router",
+    "display_name": "router-admin",
+    "privileged": false,
+    "least_privilege": false,
+    "mfa": false,
+    "mfa_supported": true,
+    "recovery_via": null,
+    "disabled": false
+   },
+   {
+    "id": "email",
+    "kind": "cloud",
+    "user": "subject",
+    "host": null,
+    "display_name": "email",
+    "privileged": false,
+    "least_privilege": false,
+    "mfa": true,
+    "mfa_supported": true,
+    "recovery_via": null,
+    "disabled": false
+   },
+   {
+    "id": "messenger",
+    "kind": "app",
+    "user": "subject",
+    "host": null,
+    "display_name": "messenger",
+    "privileged": false,
+    "least_privilege": false,
+    "mfa": true,
+    "mfa_supported": true,
+    "recovery_via": null,
+    "disabled": false
+   },
+   {
+    "id": "cloud-drive",
+    "kind": "cloud",
+    "user": "subject",
+    "host": null,
+    "display_name": "cloud-drive",
+    "privileged": false,
+    "least_privilege": false,
+    "mfa": false,
+    "mfa_supported": true,
+    "recovery_via": "email",
+    "disabled": false
+   },
+   {
+    "id": "publishing",
+    "kind": "app",
+    "user": "subject",
+    "host": null,
+    "display_name": "publishing",
+    "privileged": false,
+    "least_privilege": false,
+    "mfa": false,
+    "mfa_supported": true,
+    "recovery_via": "email",
+    "disabled": false
+   }
+  ],
+  "cloud": [
+   {
+    "id": "svc-email",
+    "kind": "email",
+    "domain": "email.example",
+    "accounts": [
+     "email"
+    ]
+   },
+   {
+    "id": "svc-messenger",
+    "kind": "messaging",
+    "domain": "messenger.example",
+    "accounts": [
+     "messenger"
+    ]
+   },
+   {
+    "id": "svc-cloud-drive",
+    "kind": "storage",
+    "domain": "cloud-drive.example",
+    "accounts": [
+     "cloud-drive"
+    ]
+   },
+   {
+    "id": "svc-publishing",
+    "kind": "publishing",
+    "domain": "publishing.example",
+    "accounts": [
+     "publishing"
+    ]
+   }
+  ],
+  "assets": [
+   {
+    "id": "location",
+    "name": "Current physical location",
+    "kind": "location",
+    "location": "my-phone",
+    "share": null,
+    "size_mb": 1,
+    "content_generator": "location_history"
+   },
+   {
+    "id": "location-history",
+    "name": "Location history in the cloud",
+    "kind": "location",
+    "location": "cloud-drive",
+    "share": null,
+    "size_mb": 100,
+    "content_generator": "location_history"
+   },
+   {
+    "id": "contacts",
+    "name": "Contacts",
+    "kind": "data",
+    "location": "my-phone",
+    "share": null,
+    "size_mb": 5,
+    "content_generator": "contacts"
+   },
+   {
+    "id": "sources",
+    "name": "Source material",
+    "kind": "data",
+    "location": "laptop",
+    "share": null,
+    "size_mb": 300,
+    "content_generator": "source_tree"
+   },
+   {
+    "id": "mailbox",
+    "name": "Mailbox",
+    "kind": "data",
+    "location": "email",
+    "share": null,
+    "size_mb": 100,
+    "content_generator": "mailbox"
+   },
+   {
+    "id": "publishing-integrity",
+    "name": "Publishing account",
+    "kind": "data",
+    "location": "publishing",
+    "share": null,
+    "size_mb": 100,
+    "content_generator": "documents"
+   }
+  ],
+  "sensors": [
+   {
+    "id": "edge-fw",
+    "kind": "router_fw",
+    "host": "home-router",
+    "enabled": true,
+    "format": "jsonl"
+   },
+   {
+    "id": "edge-flow",
+    "kind": "flow",
+    "host": "home-router",
+    "enabled": false,
+    "format": "zeek-conn"
+   },
+   {
+    "id": "edge-dns",
+    "kind": "dns",
+    "host": "home-router",
+    "enabled": false,
+    "format": "zeek-dns"
+   },
+   {
+    "id": "auth-my-phone",
+    "kind": "host_auth",
+    "host": "my-phone",
+    "enabled": true,
+    "format": "jsonl"
+   },
+   {
+    "id": "auth-laptop",
+    "kind": "host_auth",
+    "host": "laptop",
+    "enabled": true,
+    "format": "jsonl"
+   },
+   {
+    "id": "signin-email",
+    "kind": "cloud_signin",
+    "host": null,
+    "enabled": true,
+    "format": "jsonl"
+   },
+   {
+    "id": "signin-messenger",
+    "kind": "cloud_signin",
+    "host": null,
+    "enabled": true,
+    "format": "jsonl"
+   },
+   {
+    "id": "signin-cloud-drive",
+    "kind": "cloud_signin",
+    "host": null,
+    "enabled": true,
+    "format": "jsonl"
+   },
+   {
+    "id": "signin-publishing",
+    "kind": "cloud_signin",
+    "host": null,
+    "enabled": true,
+    "format": "jsonl"
+   },
+   {
+    "id": "mail-gw",
+    "kind": "mail_gateway",
+    "host": null,
+    "enabled": true,
+    "format": "jsonl"
+   }
+  ],
+  "backups": [
+   {
+    "id": "my-phone-bk-weekly",
+    "host": "my-phone",
+    "taken": "D-7 02:00",
+    "assets": [
+     "location",
+     "contacts"
+    ]
+   },
+   {
+    "id": "my-phone-bk-daily",
+    "host": "my-phone",
+    "taken": "D-1 02:00",
+    "assets": [
+     "location",
+     "contacts"
+    ]
+   },
+   {
+    "id": "laptop-bk-weekly",
+    "host": "laptop",
+    "taken": "D-7 02:00",
+    "assets": [
+     "sources"
+    ]
+   },
+   {
+    "id": "laptop-bk-daily",
+    "host": "laptop",
+    "taken": "D-1 02:00",
+    "assets": [
+     "sources"
+    ]
+   }
+  ]
+ }
+}

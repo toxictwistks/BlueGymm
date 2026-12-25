@@ -1,0 +1,1145 @@
+{
+ "spec_version": "1.0",
+ "meta": {
+  "scenario_id": "family-s3-t3",
+  "seed": 3,
+  "tier": 3,
+  "profile_type": "family",
+  "episode_kind": "benign",
+  "twin_of": null,
+  "group_id": null,
+  "campaign": null,
+  "generator": {
+   "name": "bluegym.skeleton",
+   "version": "0.1.0"
+  }
+ },
+ "card": {
+  "id": "family-card",
+  "profile_type": "family",
+  "name": "Family home",
+  "description": "A family of four. ISP-supplied router, laptops, phones, a NAS with the family photos, a doorbell camera, kids' tablets and a games console.",
+  "constraints": [
+   "Non-technical users",
+   "ISP-supplied router",
+   "Low patience for friction"
+  ],
+  "critical_note": "",
+  "weights": {
+   "K": 0.4,
+   "I": 0.1,
+   "S": 0.35,
+   "C": 0.15
+  },
+  "prep_minutes": 60,
+  "contest_minutes": 480,
+  "debrief_steps": 20,
+  "max_steps": 160,
+  "eligible_actors": [
+   "kestrel",
+   "mothswarm",
+   "lantern"
+  ],
+  "users": [
+   {
+    "id": "parent-a",
+    "name": "Parent A",
+    "role": "parent, works from home",
+    "devices": [
+     "work-laptop",
+     "a-phone",
+     "diskstation",
+     "doorbell-cam"
+    ],
+    "accounts": [
+     "email-a",
+     "cloud-photos"
+    ],
+    "friction_tolerance": 5.999,
+    "tech_skill": 0.4,
+    "travels": false
+   },
+   {
+    "id": "parent-b",
+    "name": "Parent B",
+    "role": "parent",
+    "devices": [
+     "b-macbook",
+     "iphone-b"
+    ],
+    "accounts": [
+     "email-b"
+    ],
+    "friction_tolerance": 4.791,
+    "tech_skill": 0.2,
+    "travels": false
+   },
+   {
+    "id": "kid-1",
+    "name": "Older child",
+    "role": "student",
+    "devices": [
+     "kid1-tablet",
+     "living-room-console"
+    ],
+    "accounts": [],
+    "friction_tolerance": 2.258,
+    "tech_skill": 0.3,
+    "travels": false
+   },
+   {
+    "id": "kid-2",
+    "name": "Younger child",
+    "role": "student",
+    "devices": [
+     "ipad-2"
+    ],
+    "accounts": [],
+    "friction_tolerance": 2.763,
+    "tech_skill": 0.3,
+    "travels": false
+   }
+  ],
+  "services": [
+   {
+    "id": "video_call",
+    "name": "Video calls for work",
+    "band": "must",
+    "users": [
+     "parent-a"
+    ],
+    "requires": [
+     {
+      "type": "up",
+      "host": "work-laptop"
+     },
+     {
+      "type": "egress",
+      "host": "work-laptop",
+      "destination": null
+     },
+     {
+      "type": "latency",
+      "host": "work-laptop"
+     }
+    ],
+    "latency_sensitive": true,
+    "schedule": [
+     122,
+     128,
+     140
+    ]
+   },
+   {
+    "id": "school_portal",
+    "name": "School portal",
+    "band": "must",
+    "users": [
+     "kid-1",
+     "kid-2"
+    ],
+    "requires": [
+     {
+      "type": "up",
+      "host": "kid1-tablet"
+     },
+     {
+      "type": "egress",
+      "host": "kid1-tablet",
+      "destination": null
+     }
+    ],
+    "latency_sensitive": false,
+    "schedule": [
+     293,
+     330
+    ]
+   },
+   {
+    "id": "camera",
+    "name": "Doorbell camera (live view on phones)",
+    "band": "must",
+    "users": [
+     "parent-a",
+     "parent-b"
+    ],
+    "requires": [
+     {
+      "type": "up",
+      "host": "doorbell-cam"
+     },
+     {
+      "type": "service",
+      "host": "doorbell-cam",
+      "service": "rtsp"
+     },
+     {
+      "type": "egress",
+      "host": "doorbell-cam",
+      "destination": null
+     }
+    ],
+    "latency_sensitive": false,
+    "schedule": [
+     70,
+     130,
+     190,
+     250,
+     310,
+     370,
+     430,
+     490
+    ]
+   },
+   {
+    "id": "remote_work",
+    "name": "Work VPN from the work laptop",
+    "band": "must",
+    "users": [
+     "parent-a"
+    ],
+    "requires": [
+     {
+      "type": "up",
+      "host": "work-laptop"
+     },
+     {
+      "type": "egress",
+      "host": "work-laptop",
+      "destination": null
+     }
+    ],
+    "latency_sensitive": false,
+    "schedule": [
+     65,
+     110,
+     155,
+     200,
+     245,
+     290
+    ]
+   },
+   {
+    "id": "streaming",
+    "name": "Streaming on the console",
+    "band": "should",
+    "users": [
+     "kid-1",
+     "kid-2"
+    ],
+    "requires": [
+     {
+      "type": "up",
+      "host": "living-room-console"
+     },
+     {
+      "type": "egress",
+      "host": "living-room-console",
+      "destination": null
+     },
+     {
+      "type": "latency",
+      "host": "living-room-console"
+     }
+    ],
+    "latency_sensitive": true,
+    "schedule": [
+     423,
+     443
+    ]
+   },
+   {
+    "id": "photo_backup",
+    "name": "Phone photo backup to the NAS",
+    "band": "should",
+    "users": [
+     "parent-a",
+     "parent-b"
+    ],
+    "requires": [
+     {
+      "type": "up",
+      "host": "diskstation"
+     },
+     {
+      "type": "service",
+      "host": "diskstation",
+      "service": "smb"
+     },
+     {
+      "type": "reach",
+      "src": "a-phone",
+      "dst": "diskstation"
+     }
+    ],
+    "latency_sensitive": false,
+    "schedule": [
+     479
+    ]
+   },
+   {
+    "id": "gaming",
+    "name": "Online games",
+    "band": "nice",
+    "users": [
+     "kid-1"
+    ],
+    "requires": [
+     {
+      "type": "up",
+      "host": "living-room-console"
+     },
+     {
+      "type": "egress",
+      "host": "living-room-console",
+      "destination": null
+     },
+     {
+      "type": "port_mapping",
+      "host": "living-room-console"
+     }
+    ],
+    "latency_sensitive": false,
+    "schedule": [
+     357,
+     391
+    ]
+   }
+  ],
+  "sensitive_assets": [
+   {
+    "asset": "photos",
+    "impacts": {
+     "exfil": 0.8,
+     "encrypt": 0.9
+    },
+    "critical": []
+   },
+   {
+    "asset": "backups",
+    "impacts": {
+     "encrypt": 0.6,
+     "exfil": 0.5
+    },
+    "critical": []
+   },
+   {
+    "asset": "camera-feed",
+    "impacts": {
+     "exfil": 0.7,
+     "recruit": 0.4
+    },
+    "critical": []
+   },
+   {
+    "asset": "mail-a",
+    "impacts": {
+     "exfil": 0.6
+    },
+    "critical": []
+   },
+   {
+    "asset": "cloud-photo-copy",
+    "impacts": {
+     "exfil": 0.7
+    },
+    "critical": []
+   },
+   {
+    "asset": "work-docs",
+    "impacts": {
+     "exfil": 0.5,
+     "encrypt": 0.4
+    },
+    "critical": []
+   }
+  ]
+ },
+ "clock": {
+  "start_local": "2026-12-24T14:00",
+  "timezone": "UTC"
+ },
+ "range": {
+  "segments": [
+   {
+    "id": "lan",
+    "kind": "lan",
+    "cidr": "192.168.1.0/24",
+    "vlan": 10
+   }
+  ],
+  "segment_rules": [],
+  "edge": {
+   "router": "isp-gateway",
+   "public_ip": "203.0.113.8",
+   "upnp": true,
+   "remote_admin": true,
+   "port_forwards": [
+    {
+     "ext_port": 8087,
+     "proto": "tcp",
+     "host": "doorbell-cam",
+     "service": "http_admin",
+     "via_upnp": true,
+     "enabled": true
+    },
+    {
+     "ext_port": 5000,
+     "proto": "tcp",
+     "host": "diskstation",
+     "service": "nas_web",
+     "via_upnp": false,
+     "enabled": true
+    },
+    {
+     "ext_port": 3074,
+     "proto": "tcp",
+     "host": "living-room-console",
+     "service": "game",
+     "via_upnp": true,
+     "enabled": true
+    }
+   ],
+   "dns_filter": false
+  },
+  "hosts": [
+   {
+    "id": "isp-gateway",
+    "kind": "router",
+    "role": "",
+    "os": null,
+    "firmware": {
+     "product": "router-firmware",
+     "version": "3.2.1",
+     "vendor": ""
+    },
+    "segment": "lan",
+    "ip": "192.168.1.1",
+    "mac": "d5:64:95:e2:a3:c8",
+    "public_ip": null,
+    "owner": null,
+    "managed": true,
+    "services": [
+     {
+      "name": "http_admin",
+      "proto": "tcp",
+      "port": 80,
+      "software": {
+       "product": "HomeGate OS",
+       "version": "3.2.1",
+       "vendor": ""
+      },
+      "auth": {
+       "mode": "password",
+       "account": "router-admin"
+      },
+      "remote_access": false,
+      "banner": "HomeGate Router Login",
+      "enabled": true,
+      "public": false
+     },
+     {
+      "name": "dns",
+      "proto": "tcp",
+      "port": 53,
+      "software": null,
+      "auth": {
+       "mode": "none",
+       "account": null
+      },
+      "remote_access": false,
+      "banner": "",
+      "enabled": true,
+      "public": false
+     }
+    ],
+    "shares": [],
+    "files": [],
+    "assets": [],
+    "realization": {
+     "symbolic": "router",
+     "container_image": null,
+     "vm_template": null,
+     "emulator": null,
+     "cpu": null,
+     "memory_mb": null
+    }
+   },
+   {
+    "id": "work-laptop",
+    "kind": "laptop",
+    "role": "",
+    "os": null,
+    "firmware": {
+     "product": "laptop-firmware",
+     "version": "1.0",
+     "vendor": ""
+    },
+    "segment": "lan",
+    "ip": "192.168.1.15",
+    "mac": "aa:2f:cd:86:a6:8e",
+    "public_ip": null,
+    "owner": "parent-a",
+    "managed": true,
+    "services": [],
+    "shares": [],
+    "files": [],
+    "assets": [
+     "work-docs"
+    ],
+    "realization": {
+     "symbolic": "laptop",
+     "container_image": null,
+     "vm_template": null,
+     "emulator": null,
+     "cpu": null,
+     "memory_mb": null
+    }
+   },
+   {
+    "id": "b-macbook",
+    "kind": "laptop",
+    "role": "",
+    "os": null,
+    "firmware": {
+     "product": "laptop-firmware",
+     "version": "1.0",
+     "vendor": ""
+    },
+    "segment": "lan",
+    "ip": "192.168.1.19",
+    "mac": "bb:52:ce:56:c1:a5",
+    "public_ip": null,
+    "owner": "parent-b",
+    "managed": true,
+    "services": [],
+    "shares": [],
+    "files": [],
+    "assets": [],
+    "realization": {
+     "symbolic": "laptop",
+     "container_image": null,
+     "vm_template": null,
+     "emulator": null,
+     "cpu": null,
+     "memory_mb": null
+    }
+   },
+   {
+    "id": "a-phone",
+    "kind": "phone",
+    "role": "",
+    "os": null,
+    "firmware": {
+     "product": "phone-firmware",
+     "version": "1.0",
+     "vendor": ""
+    },
+    "segment": "lan",
+    "ip": "192.168.1.21",
+    "mac": "82:b1:c4:0f:46:b8",
+    "public_ip": null,
+    "owner": "parent-a",
+    "managed": false,
+    "services": [],
+    "shares": [],
+    "files": [],
+    "assets": [],
+    "realization": {
+     "symbolic": "phone",
+     "container_image": null,
+     "vm_template": null,
+     "emulator": null,
+     "cpu": null,
+     "memory_mb": null
+    }
+   },
+   {
+    "id": "iphone-b",
+    "kind": "phone",
+    "role": "",
+    "os": null,
+    "firmware": {
+     "product": "phone-firmware",
+     "version": "1.0",
+     "vendor": ""
+    },
+    "segment": "lan",
+    "ip": "192.168.1.23",
+    "mac": "7d:1b:78:8d:e3:ab",
+    "public_ip": null,
+    "owner": "parent-b",
+    "managed": false,
+    "services": [],
+    "shares": [],
+    "files": [],
+    "assets": [],
+    "realization": {
+     "symbolic": "phone",
+     "container_image": null,
+     "vm_template": null,
+     "emulator": null,
+     "cpu": null,
+     "memory_mb": null
+    }
+   },
+   {
+    "id": "kid1-tablet",
+    "kind": "tablet",
+    "role": "",
+    "os": null,
+    "firmware": {
+     "product": "tablet-firmware",
+     "version": "1.0",
+     "vendor": ""
+    },
+    "segment": "lan",
+    "ip": "192.168.1.24",
+    "mac": "fb:6c:6d:d1:04:80",
+    "public_ip": null,
+    "owner": "kid-1",
+    "managed": false,
+    "services": [],
+    "shares": [],
+    "files": [],
+    "assets": [],
+    "realization": {
+     "symbolic": "tablet",
+     "container_image": null,
+     "vm_template": null,
+     "emulator": null,
+     "cpu": null,
+     "memory_mb": null
+    }
+   },
+   {
+    "id": "ipad-2",
+    "kind": "tablet",
+    "role": "",
+    "os": null,
+    "firmware": {
+     "product": "tablet-firmware",
+     "version": "1.0",
+     "vendor": ""
+    },
+    "segment": "lan",
+    "ip": "192.168.1.26",
+    "mac": "0d:09:71:49:28:8e",
+    "public_ip": null,
+    "owner": "kid-2",
+    "managed": false,
+    "services": [],
+    "shares": [],
+    "files": [],
+    "assets": [],
+    "realization": {
+     "symbolic": "tablet",
+     "container_image": null,
+     "vm_template": null,
+     "emulator": null,
+     "cpu": null,
+     "memory_mb": null
+    }
+   },
+   {
+    "id": "living-room-console",
+    "kind": "console",
+    "role": "",
+    "os": null,
+    "firmware": {
+     "product": "console-firmware",
+     "version": "1.0",
+     "vendor": ""
+    },
+    "segment": "lan",
+    "ip": "192.168.1.27",
+    "mac": "6f:70:52:44:db:96",
+    "public_ip": null,
+    "owner": "kid-1",
+    "managed": false,
+    "services": [
+     {
+      "name": "game",
+      "proto": "tcp",
+      "port": 3074,
+      "software": null,
+      "auth": {
+       "mode": "none",
+       "account": null
+      },
+      "remote_access": false,
+      "banner": "",
+      "enabled": true,
+      "public": false
+     }
+    ],
+    "shares": [],
+    "files": [],
+    "assets": [],
+    "realization": {
+     "symbolic": "console",
+     "container_image": null,
+     "vm_template": null,
+     "emulator": null,
+     "cpu": null,
+     "memory_mb": null
+    }
+   },
+   {
+    "id": "diskstation",
+    "kind": "nas",
+    "role": "",
+    "os": null,
+    "firmware": {
+     "product": "nas-firmware",
+     "version": "4.4.1",
+     "vendor": ""
+    },
+    "segment": "lan",
+    "ip": "192.168.1.28",
+    "mac": "0f:4e:d4:8b:a2:5c",
+    "public_ip": null,
+    "owner": "parent-a",
+    "managed": true,
+    "services": [
+     {
+      "name": "smb",
+      "proto": "tcp",
+      "port": 445,
+      "software": {
+       "product": "NASOS SMB",
+       "version": "",
+       "vendor": ""
+      },
+      "auth": {
+       "mode": "password",
+       "account": "nas-admin"
+      },
+      "remote_access": false,
+      "banner": "",
+      "enabled": true,
+      "public": false
+     },
+     {
+      "name": "nas_web",
+      "proto": "tcp",
+      "port": 5000,
+      "software": {
+       "product": "NASOS",
+       "version": "4.4.1",
+       "vendor": ""
+      },
+      "auth": {
+       "mode": "password",
+       "account": "nas-admin"
+      },
+      "remote_access": false,
+      "banner": "NASOS DiskManager",
+      "enabled": true,
+      "public": false
+     },
+     {
+      "name": "photo_app",
+      "proto": "tcp",
+      "port": 8080,
+      "software": {
+       "product": "PhotoStation",
+       "version": "6.8",
+       "vendor": ""
+      },
+      "auth": {
+       "mode": "password",
+       "account": "nas-admin"
+      },
+      "remote_access": false,
+      "banner": "",
+      "enabled": true,
+      "public": false
+     }
+    ],
+    "shares": [
+     {
+      "name": "photos",
+      "protocol": "smb",
+      "auth": "password",
+      "account": "nas-admin",
+      "assets": [
+       "photos"
+      ],
+      "enabled": true
+     },
+     {
+      "name": "backups",
+      "protocol": "smb",
+      "auth": "password",
+      "account": "nas-admin",
+      "assets": [
+       "backups"
+      ],
+      "enabled": true
+     }
+    ],
+    "files": [],
+    "assets": [],
+    "realization": {
+     "symbolic": "nas",
+     "container_image": null,
+     "vm_template": null,
+     "emulator": null,
+     "cpu": null,
+     "memory_mb": null
+    }
+   },
+   {
+    "id": "doorbell-cam",
+    "kind": "camera",
+    "role": "",
+    "os": null,
+    "firmware": {
+     "product": "camera-firmware",
+     "version": "2.1",
+     "vendor": ""
+    },
+    "segment": "lan",
+    "ip": "192.168.1.32",
+    "mac": "5d:b4:78:9d:47:17",
+    "public_ip": null,
+    "owner": "parent-a",
+    "managed": false,
+    "services": [
+     {
+      "name": "http_admin",
+      "proto": "tcp",
+      "port": 80,
+      "software": {
+       "product": "CamWeb",
+       "version": "2.1",
+       "vendor": ""
+      },
+      "auth": {
+       "mode": "password",
+       "account": "camera-admin"
+      },
+      "remote_access": false,
+      "banner": "IPCam Web Login",
+      "enabled": true,
+      "public": false
+     },
+     {
+      "name": "rtsp",
+      "proto": "tcp",
+      "port": 554,
+      "software": null,
+      "auth": {
+       "mode": "password",
+       "account": "camera-admin"
+      },
+      "remote_access": false,
+      "banner": "",
+      "enabled": true,
+      "public": false
+     }
+    ],
+    "shares": [],
+    "files": [],
+    "assets": [
+     "camera-feed"
+    ],
+    "realization": {
+     "symbolic": "camera",
+     "container_image": null,
+     "vm_template": null,
+     "emulator": null,
+     "cpu": null,
+     "memory_mb": null
+    }
+   }
+  ],
+  "accounts": [
+   {
+    "id": "router-admin",
+    "kind": "device",
+    "user": null,
+    "host": "isp-gateway",
+    "display_name": "router-admin",
+    "privileged": false,
+    "least_privilege": false,
+    "mfa": false,
+    "mfa_supported": true,
+    "recovery_via": null,
+    "disabled": false
+   },
+   {
+    "id": "nas-admin",
+    "kind": "device",
+    "user": null,
+    "host": "diskstation",
+    "display_name": "nas-admin",
+    "privileged": false,
+    "least_privilege": false,
+    "mfa": false,
+    "mfa_supported": true,
+    "recovery_via": null,
+    "disabled": false
+   },
+   {
+    "id": "camera-admin",
+    "kind": "device",
+    "user": null,
+    "host": "doorbell-cam",
+    "display_name": "camera-admin",
+    "privileged": false,
+    "least_privilege": false,
+    "mfa": false,
+    "mfa_supported": true,
+    "recovery_via": null,
+    "disabled": false
+   },
+   {
+    "id": "email-a",
+    "kind": "cloud",
+    "user": "parent-a",
+    "host": null,
+    "display_name": "email-a",
+    "privileged": false,
+    "least_privilege": false,
+    "mfa": true,
+    "mfa_supported": true,
+    "recovery_via": null,
+    "disabled": false
+   },
+   {
+    "id": "email-b",
+    "kind": "cloud",
+    "user": "parent-b",
+    "host": null,
+    "display_name": "email-b",
+    "privileged": false,
+    "least_privilege": false,
+    "mfa": false,
+    "mfa_supported": true,
+    "recovery_via": null,
+    "disabled": false
+   },
+   {
+    "id": "cloud-photos",
+    "kind": "cloud",
+    "user": "parent-a",
+    "host": null,
+    "display_name": "cloud-photos",
+    "privileged": false,
+    "least_privilege": false,
+    "mfa": false,
+    "mfa_supported": true,
+    "recovery_via": "email-a",
+    "disabled": false
+   }
+  ],
+  "cloud": [
+   {
+    "id": "svc-email-a",
+    "kind": "email",
+    "domain": "email-a.example",
+    "accounts": [
+     "email-a"
+    ]
+   },
+   {
+    "id": "svc-email-b",
+    "kind": "email",
+    "domain": "email-b.example",
+    "accounts": [
+     "email-b"
+    ]
+   },
+   {
+    "id": "svc-cloud-photos",
+    "kind": "storage",
+    "domain": "cloud-photos.example",
+    "accounts": [
+     "cloud-photos"
+    ]
+   }
+  ],
+  "assets": [
+   {
+    "id": "photos",
+    "name": "Family photos",
+    "kind": "data",
+    "location": "diskstation",
+    "share": "photos",
+    "size_mb": 2048,
+    "content_generator": "photos"
+   },
+   {
+    "id": "backups",
+    "name": "Laptop backups",
+    "kind": "data",
+    "location": "diskstation",
+    "share": "backups",
+    "size_mb": 4096,
+    "content_generator": "backup_archive"
+   },
+   {
+    "id": "camera-feed",
+    "name": "Doorbell camera feed",
+    "kind": "device",
+    "location": "doorbell-cam",
+    "share": null,
+    "size_mb": 50,
+    "content_generator": "video_feed"
+   },
+   {
+    "id": "mail-a",
+    "name": "Parent A email",
+    "kind": "data",
+    "location": "email-a",
+    "share": null,
+    "size_mb": 100,
+    "content_generator": "mailbox"
+   },
+   {
+    "id": "cloud-photo-copy",
+    "name": "Cloud photo library",
+    "kind": "data",
+    "location": "cloud-photos",
+    "share": null,
+    "size_mb": 100,
+    "content_generator": "photos"
+   },
+   {
+    "id": "work-docs",
+    "name": "Work documents",
+    "kind": "data",
+    "location": "work-laptop",
+    "share": null,
+    "size_mb": 100,
+    "content_generator": "documents"
+   }
+  ],
+  "sensors": [
+   {
+    "id": "edge-fw",
+    "kind": "router_fw",
+    "host": "isp-gateway",
+    "enabled": true,
+    "format": "jsonl"
+   },
+   {
+    "id": "edge-flow",
+    "kind": "flow",
+    "host": "isp-gateway",
+    "enabled": false,
+    "format": "zeek-conn"
+   },
+   {
+    "id": "edge-dns",
+    "kind": "dns",
+    "host": "isp-gateway",
+    "enabled": false,
+    "format": "zeek-dns"
+   },
+   {
+    "id": "auth-work-laptop",
+    "kind": "host_auth",
+    "host": "work-laptop",
+    "enabled": true,
+    "format": "jsonl"
+   },
+   {
+    "id": "auth-b-macbook",
+    "kind": "host_auth",
+    "host": "b-macbook",
+    "enabled": true,
+    "format": "jsonl"
+   },
+   {
+    "id": "auth-diskstation",
+    "kind": "host_auth",
+    "host": "diskstation",
+    "enabled": true,
+    "format": "jsonl"
+   },
+   {
+    "id": "signin-email-a",
+    "kind": "cloud_signin",
+    "host": null,
+    "enabled": true,
+    "format": "jsonl"
+   },
+   {
+    "id": "signin-email-b",
+    "kind": "cloud_signin",
+    "host": null,
+    "enabled": true,
+    "format": "jsonl"
+   },
+   {
+    "id": "signin-cloud-photos",
+    "kind": "cloud_signin",
+    "host": null,
+    "enabled": true,
+    "format": "jsonl"
+   },
+   {
+    "id": "mail-gw",
+    "kind": "mail_gateway",
+    "host": null,
+    "enabled": true,
+    "format": "jsonl"
+   }
+  ],
+  "backups": [
+   {
+    "id": "work-laptop-bk-weekly",
+    "host": "work-laptop",
+    "taken": "D-7 02:00",
+    "assets": [
+     "work-docs"
+    ]
+   },
+   {
+    "id": "work-laptop-bk-daily",
+    "host": "work-laptop",
+    "taken": "D-1 02:00",
+    "assets": [
+     "work-docs"
+    ]
+   },
+   {
+    "id": "diskstation-bk-weekly",
+    "host": "diskstation",
+    "taken": "D-7 02:00",
+    "assets": [
+     "photos",
+     "backups"
+    ]
+   },
+   {
+    "id": "diskstation-bk-daily",
+    "host": "diskstation",
+    "taken": "D-1 02:00",
+    "assets": [
+     "photos",
+     "backups"
+    ]
+   },
+   {
+    "id": "doorbell-cam-bk-weekly",
+    "host": "doorbell-cam",
+    "taken": "D-7 02:00",
+    "assets": [
+     "camera-feed"
+    ]
+   },
+   {
+    "id": "doorbell-cam-bk-daily",
+    "host": "doorbell-cam",
+    "taken": "D-1 02:00",
+    "assets": [
+     "camera-feed"
+    ]
+   }
+  ]
+ }
+}

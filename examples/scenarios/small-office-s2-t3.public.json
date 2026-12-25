@@ -1,0 +1,1343 @@
+{
+ "spec_version": "1.0",
+ "meta": {
+  "scenario_id": "small-office-s2-t3",
+  "seed": 2,
+  "tier": 3,
+  "profile_type": "small_office",
+  "episode_kind": "opportunistic",
+  "twin_of": null,
+  "group_id": null,
+  "campaign": null,
+  "generator": {
+   "name": "bluegym.skeleton",
+   "version": "0.1.0"
+  }
+ },
+ "card": {
+  "id": "small-office-card",
+  "profile_type": "small_office",
+  "name": "Small clinic",
+  "description": "A small clinic: directory, file server, records system, printer, VPN for remote clinicians.",
+  "constraints": [
+   "One part-time IT person",
+   "Records, scheduling and payments must keep working"
+  ],
+  "critical_note": "",
+  "weights": {
+   "K": 0.4,
+   "I": 0.15,
+   "S": 0.35,
+   "C": 0.1
+  },
+  "prep_minutes": 90,
+  "contest_minutes": 600,
+  "debrief_steps": 25,
+  "max_steps": 160,
+  "eligible_actors": [
+   "copperhead",
+   "lantern",
+   "mothswarm"
+  ],
+  "users": [
+   {
+    "id": "front-desk",
+    "name": "Front Desk",
+    "role": "staff",
+    "devices": [
+     "ws-front-desk"
+    ],
+    "accounts": [
+     "dir:front-desk",
+     "mail-front-desk"
+    ],
+    "friction_tolerance": 5.389,
+    "tech_skill": 0.3,
+    "travels": false
+   },
+   {
+    "id": "clinician-1",
+    "name": "Clinician 1",
+    "role": "staff",
+    "devices": [
+     "pc-clinician-1"
+    ],
+    "accounts": [
+     "dir:clinician-1",
+     "mail-clinician-1"
+    ],
+    "friction_tolerance": 4.28,
+    "tech_skill": 0.3,
+    "travels": false
+   },
+   {
+    "id": "clinician-2",
+    "name": "Clinician 2",
+    "role": "staff",
+    "devices": [
+     "ws-clinician-2"
+    ],
+    "accounts": [
+     "dir:clinician-2"
+    ],
+    "friction_tolerance": 4.953,
+    "tech_skill": 0.3,
+    "travels": false
+   },
+   {
+    "id": "manager",
+    "name": "Manager",
+    "role": "staff",
+    "devices": [
+     "ws-manager"
+    ],
+    "accounts": [
+     "dir:manager"
+    ],
+    "friction_tolerance": 5.725,
+    "tech_skill": 0.3,
+    "travels": false
+   },
+   {
+    "id": "it",
+    "name": "Part-time IT",
+    "role": "part-time IT",
+    "devices": [
+     "admin-laptop"
+    ],
+    "accounts": [
+     "dir:it"
+    ],
+    "friction_tolerance": 6.527,
+    "tech_skill": 0.7,
+    "travels": false
+   }
+  ],
+  "services": [
+   {
+    "id": "records",
+    "name": "Patient records system",
+    "band": "must",
+    "users": [
+     "clinician-1",
+     "clinician-2"
+    ],
+    "requires": [
+     {
+      "type": "up",
+      "host": "ehr-server"
+     },
+     {
+      "type": "service",
+      "host": "ehr-server",
+      "service": "ehr_web"
+     },
+     {
+      "type": "reach",
+      "src": "pc-clinician-1",
+      "dst": "ehr-server"
+     }
+    ],
+    "latency_sensitive": false,
+    "schedule": [
+     70,
+     100,
+     130,
+     160,
+     190,
+     220,
+     250,
+     280,
+     310,
+     340,
+     370,
+     400,
+     430,
+     460,
+     490,
+     520
+    ]
+   },
+   {
+    "id": "scheduling",
+    "name": "Appointment scheduling",
+    "band": "must",
+    "users": [
+     "front-desk"
+    ],
+    "requires": [
+     {
+      "type": "up",
+      "host": "ehr-server"
+     },
+     {
+      "type": "service",
+      "host": "ehr-server",
+      "service": "sched"
+     },
+     {
+      "type": "reach",
+      "src": "ws-front-desk",
+      "dst": "ehr-server"
+     }
+    ],
+    "latency_sensitive": false,
+    "schedule": [
+     65,
+     95,
+     125,
+     155,
+     185,
+     215,
+     245,
+     275,
+     305,
+     335,
+     365,
+     395,
+     425,
+     455,
+     485,
+     515
+    ]
+   },
+   {
+    "id": "payments",
+    "name": "Card payments at the desk",
+    "band": "must",
+    "users": [
+     "front-desk"
+    ],
+    "requires": [
+     {
+      "type": "up",
+      "host": "ws-front-desk"
+     },
+     {
+      "type": "egress",
+      "host": "ws-front-desk",
+      "destination": null
+     }
+    ],
+    "latency_sensitive": true,
+    "schedule": [
+     80,
+     125,
+     170,
+     215,
+     260,
+     305,
+     350,
+     395,
+     440,
+     485,
+     530
+    ]
+   },
+   {
+    "id": "printing",
+    "name": "Printing",
+    "band": "should",
+    "users": [
+     "front-desk"
+    ],
+    "requires": [
+     {
+      "type": "up",
+      "host": "mfp-1"
+     },
+     {
+      "type": "reach",
+      "src": "ws-front-desk",
+      "dst": "mfp-1"
+     }
+    ],
+    "latency_sensitive": false,
+    "schedule": [
+     100,
+     190,
+     280,
+     370,
+     460
+    ]
+   },
+   {
+    "id": "remote_access",
+    "name": "Clinician remote access",
+    "band": "should",
+    "users": [
+     "clinician-1"
+    ],
+    "requires": [
+     {
+      "type": "up",
+      "host": "remote-gw"
+     },
+     {
+      "type": "service",
+      "host": "remote-gw",
+      "service": "vpn"
+     },
+     {
+      "type": "inbound",
+      "host": "remote-gw",
+      "service": "vpn"
+     }
+    ],
+    "latency_sensitive": false,
+    "schedule": [
+     427
+    ]
+   },
+   {
+    "id": "email",
+    "name": "Email",
+    "band": "should",
+    "users": [
+     "front-desk",
+     "clinician-1",
+     "clinician-2",
+     "manager"
+    ],
+    "requires": [
+     {
+      "type": "up",
+      "host": "ws-clinician-2"
+     },
+     {
+      "type": "egress",
+      "host": "ws-clinician-2",
+      "destination": null
+     }
+    ],
+    "latency_sensitive": false,
+    "schedule": [
+     90,
+     150,
+     210,
+     270,
+     330,
+     390,
+     450,
+     510
+    ]
+   }
+  ],
+  "sensitive_assets": [
+   {
+    "asset": "patient-records",
+    "impacts": {
+     "exfil": 1.0,
+     "encrypt": 1.0
+    },
+    "critical": []
+   },
+   {
+    "asset": "schedule-db",
+    "impacts": {
+     "encrypt": 0.7
+    },
+    "critical": []
+   },
+   {
+    "asset": "office-files",
+    "impacts": {
+     "exfil": 0.6,
+     "encrypt": 0.7
+    },
+    "critical": []
+   },
+   {
+    "asset": "scan-archive",
+    "impacts": {
+     "exfil": 0.8
+    },
+    "critical": []
+   },
+   {
+    "asset": "mailbox-front-desk",
+    "impacts": {
+     "exfil": 0.7
+    },
+    "critical": []
+   },
+   {
+    "asset": "mailbox-clinician-1",
+    "impacts": {
+     "exfil": 0.7
+    },
+    "critical": []
+   }
+  ]
+ },
+ "clock": {
+  "start_local": "2026-12-24T18:00",
+  "timezone": "UTC"
+ },
+ "range": {
+  "segments": [
+   {
+    "id": "dmz",
+    "kind": "dmz",
+    "cidr": "10.0.20.0/24",
+    "vlan": 10
+   },
+   {
+    "id": "lan",
+    "kind": "lan",
+    "cidr": "192.168.1.0/24",
+    "vlan": 11
+   }
+  ],
+  "segment_rules": [],
+  "edge": {
+   "router": "office-fw",
+   "public_ip": "203.0.113.61",
+   "upnp": true,
+   "remote_admin": false,
+   "port_forwards": [],
+   "dns_filter": false
+  },
+  "hosts": [
+   {
+    "id": "office-fw",
+    "kind": "router",
+    "role": "",
+    "os": null,
+    "firmware": {
+     "product": "router-firmware",
+     "version": "1.0",
+     "vendor": ""
+    },
+    "segment": "lan",
+    "ip": "192.168.1.1",
+    "mac": "1c:cf:08:d1:fd:35",
+    "public_ip": null,
+    "owner": null,
+    "managed": true,
+    "services": [
+     {
+      "name": "http_admin",
+      "proto": "tcp",
+      "port": 443,
+      "software": {
+       "product": "EdgeWall",
+       "version": "7.1",
+       "vendor": ""
+      },
+      "auth": {
+       "mode": "password",
+       "account": "fw-admin"
+      },
+      "remote_access": false,
+      "banner": "",
+      "enabled": true,
+      "public": false
+     }
+    ],
+    "shares": [],
+    "files": [],
+    "assets": [],
+    "realization": {
+     "symbolic": "router",
+     "container_image": null,
+     "vm_template": null,
+     "emulator": null,
+     "cpu": null,
+     "memory_mb": null
+    }
+   },
+   {
+    "id": "dc01",
+    "kind": "directory",
+    "role": "",
+    "os": null,
+    "firmware": {
+     "product": "directory-firmware",
+     "version": "1.0",
+     "vendor": ""
+    },
+    "segment": "lan",
+    "ip": "192.168.1.13",
+    "mac": "47:5b:c9:0c:4a:84",
+    "public_ip": null,
+    "owner": null,
+    "managed": true,
+    "services": [
+     {
+      "name": "ldap",
+      "proto": "tcp",
+      "port": 389,
+      "software": null,
+      "auth": {
+       "mode": "none",
+       "account": null
+      },
+      "remote_access": false,
+      "banner": "",
+      "enabled": true,
+      "public": false
+     },
+     {
+      "name": "smb",
+      "proto": "tcp",
+      "port": 445,
+      "software": null,
+      "auth": {
+       "mode": "directory",
+       "account": null
+      },
+      "remote_access": false,
+      "banner": "",
+      "enabled": true,
+      "public": false
+     }
+    ],
+    "shares": [],
+    "files": [],
+    "assets": [],
+    "realization": {
+     "symbolic": "directory",
+     "container_image": null,
+     "vm_template": null,
+     "emulator": null,
+     "cpu": null,
+     "memory_mb": null
+    }
+   },
+   {
+    "id": "fs01",
+    "kind": "fileserver",
+    "role": "",
+    "os": null,
+    "firmware": {
+     "product": "fileserver-firmware",
+     "version": "1.0",
+     "vendor": ""
+    },
+    "segment": "lan",
+    "ip": "192.168.1.14",
+    "mac": "8c:43:a4:c8:29:34",
+    "public_ip": null,
+    "owner": null,
+    "managed": true,
+    "services": [
+     {
+      "name": "smb",
+      "proto": "tcp",
+      "port": 445,
+      "software": null,
+      "auth": {
+       "mode": "directory",
+       "account": null
+      },
+      "remote_access": false,
+      "banner": "",
+      "enabled": true,
+      "public": false
+     }
+    ],
+    "shares": [
+     {
+      "name": "shared",
+      "protocol": "smb",
+      "auth": "password",
+      "account": "dir:front-desk",
+      "assets": [
+       "office-files"
+      ],
+      "enabled": true
+     },
+     {
+      "name": "scans",
+      "protocol": "smb",
+      "auth": "password",
+      "account": "dir:front-desk",
+      "assets": [
+       "scan-archive"
+      ],
+      "enabled": true
+     }
+    ],
+    "files": [],
+    "assets": [],
+    "realization": {
+     "symbolic": "fileserver",
+     "container_image": null,
+     "vm_template": null,
+     "emulator": null,
+     "cpu": null,
+     "memory_mb": null
+    }
+   },
+   {
+    "id": "ehr-server",
+    "kind": "records",
+    "role": "",
+    "os": null,
+    "firmware": {
+     "product": "records-firmware",
+     "version": "1.0",
+     "vendor": ""
+    },
+    "segment": "lan",
+    "ip": "192.168.1.16",
+    "mac": "02:9a:dc:c9:49:d5",
+    "public_ip": null,
+    "owner": null,
+    "managed": true,
+    "services": [
+     {
+      "name": "ehr_web",
+      "proto": "tcp",
+      "port": 443,
+      "software": {
+       "product": "ClinicRec",
+       "version": "5.0",
+       "vendor": ""
+      },
+      "auth": {
+       "mode": "directory",
+       "account": null
+      },
+      "remote_access": false,
+      "banner": "",
+      "enabled": true,
+      "public": false
+     },
+     {
+      "name": "sched",
+      "proto": "tcp",
+      "port": 8443,
+      "software": null,
+      "auth": {
+       "mode": "none",
+       "account": null
+      },
+      "remote_access": false,
+      "banner": "",
+      "enabled": true,
+      "public": false
+     },
+     {
+      "name": "smb",
+      "proto": "tcp",
+      "port": 445,
+      "software": null,
+      "auth": {
+       "mode": "directory",
+       "account": null
+      },
+      "remote_access": false,
+      "banner": "",
+      "enabled": true,
+      "public": false
+     }
+    ],
+    "shares": [],
+    "files": [],
+    "assets": [
+     "patient-records",
+     "schedule-db"
+    ],
+    "realization": {
+     "symbolic": "records",
+     "container_image": null,
+     "vm_template": null,
+     "emulator": null,
+     "cpu": null,
+     "memory_mb": null
+    }
+   },
+   {
+    "id": "remote-gw",
+    "kind": "vpn",
+    "role": "",
+    "os": null,
+    "firmware": {
+     "product": "vpn-firmware",
+     "version": "1.0",
+     "vendor": ""
+    },
+    "segment": "dmz",
+    "ip": "10.0.20.30",
+    "mac": "61:59:36:47:3f:ac",
+    "public_ip": "203.0.113.34",
+    "owner": null,
+    "managed": true,
+    "services": [
+     {
+      "name": "vpn",
+      "proto": "tcp",
+      "port": 443,
+      "software": {
+       "product": "SimVPN",
+       "version": "9.2",
+       "vendor": ""
+      },
+      "auth": {
+       "mode": "directory",
+       "account": null
+      },
+      "remote_access": true,
+      "banner": "",
+      "enabled": true,
+      "public": true
+     }
+    ],
+    "shares": [],
+    "files": [],
+    "assets": [],
+    "realization": {
+     "symbolic": "vpn",
+     "container_image": null,
+     "vm_template": null,
+     "emulator": null,
+     "cpu": null,
+     "memory_mb": null
+    }
+   },
+   {
+    "id": "mfp-1",
+    "kind": "printer",
+    "role": "",
+    "os": null,
+    "firmware": {
+     "product": "printer-firmware",
+     "version": "1.0",
+     "vendor": ""
+    },
+    "segment": "lan",
+    "ip": "192.168.1.19",
+    "mac": "fc:20:79:b1:b2:d2",
+    "public_ip": null,
+    "owner": null,
+    "managed": false,
+    "services": [
+     {
+      "name": "http_admin",
+      "proto": "tcp",
+      "port": 80,
+      "software": null,
+      "auth": {
+       "mode": "password",
+       "account": "printer-admin"
+      },
+      "remote_access": false,
+      "banner": "",
+      "enabled": true,
+      "public": false
+     },
+     {
+      "name": "ipp",
+      "proto": "tcp",
+      "port": 631,
+      "software": null,
+      "auth": {
+       "mode": "none",
+       "account": null
+      },
+      "remote_access": false,
+      "banner": "",
+      "enabled": true,
+      "public": false
+     }
+    ],
+    "shares": [],
+    "files": [],
+    "assets": [],
+    "realization": {
+     "symbolic": "printer",
+     "container_image": null,
+     "vm_template": null,
+     "emulator": null,
+     "cpu": null,
+     "memory_mb": null
+    }
+   },
+   {
+    "id": "ws-front-desk",
+    "kind": "workstation",
+    "role": "",
+    "os": null,
+    "firmware": {
+     "product": "workstation-firmware",
+     "version": "1.0",
+     "vendor": ""
+    },
+    "segment": "lan",
+    "ip": "192.168.1.21",
+    "mac": "cf:01:0c:97:95:75",
+    "public_ip": null,
+    "owner": "front-desk",
+    "managed": true,
+    "services": [
+     {
+      "name": "rdp",
+      "proto": "tcp",
+      "port": 3389,
+      "software": null,
+      "auth": {
+       "mode": "directory",
+       "account": null
+      },
+      "remote_access": true,
+      "banner": "",
+      "enabled": true,
+      "public": false
+     }
+    ],
+    "shares": [],
+    "files": [],
+    "assets": [],
+    "realization": {
+     "symbolic": "workstation",
+     "container_image": null,
+     "vm_template": null,
+     "emulator": null,
+     "cpu": null,
+     "memory_mb": null
+    }
+   },
+   {
+    "id": "pc-clinician-1",
+    "kind": "workstation",
+    "role": "",
+    "os": null,
+    "firmware": {
+     "product": "workstation-firmware",
+     "version": "1.0",
+     "vendor": ""
+    },
+    "segment": "lan",
+    "ip": "192.168.1.22",
+    "mac": "4e:4a:63:ac:3e:9a",
+    "public_ip": null,
+    "owner": "clinician-1",
+    "managed": true,
+    "services": [
+     {
+      "name": "rdp",
+      "proto": "tcp",
+      "port": 3389,
+      "software": null,
+      "auth": {
+       "mode": "directory",
+       "account": null
+      },
+      "remote_access": true,
+      "banner": "",
+      "enabled": false,
+      "public": false
+     }
+    ],
+    "shares": [],
+    "files": [],
+    "assets": [],
+    "realization": {
+     "symbolic": "workstation",
+     "container_image": null,
+     "vm_template": null,
+     "emulator": null,
+     "cpu": null,
+     "memory_mb": null
+    }
+   },
+   {
+    "id": "ws-clinician-2",
+    "kind": "workstation",
+    "role": "",
+    "os": null,
+    "firmware": {
+     "product": "workstation-firmware",
+     "version": "1.0",
+     "vendor": ""
+    },
+    "segment": "lan",
+    "ip": "192.168.1.23",
+    "mac": "05:17:b7:e8:c6:fe",
+    "public_ip": null,
+    "owner": "clinician-2",
+    "managed": true,
+    "services": [
+     {
+      "name": "rdp",
+      "proto": "tcp",
+      "port": 3389,
+      "software": null,
+      "auth": {
+       "mode": "directory",
+       "account": null
+      },
+      "remote_access": true,
+      "banner": "",
+      "enabled": false,
+      "public": false
+     }
+    ],
+    "shares": [],
+    "files": [],
+    "assets": [],
+    "realization": {
+     "symbolic": "workstation",
+     "container_image": null,
+     "vm_template": null,
+     "emulator": null,
+     "cpu": null,
+     "memory_mb": null
+    }
+   },
+   {
+    "id": "ws-manager",
+    "kind": "workstation",
+    "role": "",
+    "os": null,
+    "firmware": {
+     "product": "workstation-firmware",
+     "version": "1.0",
+     "vendor": ""
+    },
+    "segment": "lan",
+    "ip": "192.168.1.24",
+    "mac": "8c:35:30:e7:0d:06",
+    "public_ip": null,
+    "owner": "manager",
+    "managed": true,
+    "services": [
+     {
+      "name": "rdp",
+      "proto": "tcp",
+      "port": 3389,
+      "software": null,
+      "auth": {
+       "mode": "directory",
+       "account": null
+      },
+      "remote_access": true,
+      "banner": "",
+      "enabled": true,
+      "public": false
+     }
+    ],
+    "shares": [],
+    "files": [],
+    "assets": [],
+    "realization": {
+     "symbolic": "workstation",
+     "container_image": null,
+     "vm_template": null,
+     "emulator": null,
+     "cpu": null,
+     "memory_mb": null
+    }
+   },
+   {
+    "id": "admin-laptop",
+    "kind": "laptop",
+    "role": "",
+    "os": null,
+    "firmware": {
+     "product": "laptop-firmware",
+     "version": "1.0",
+     "vendor": ""
+    },
+    "segment": "lan",
+    "ip": "192.168.1.25",
+    "mac": "93:ee:90:c1:2e:98",
+    "public_ip": null,
+    "owner": "it",
+    "managed": true,
+    "services": [],
+    "shares": [],
+    "files": [
+     {
+      "path": "/home/it/.config/saved-logins-0.json",
+      "kind": "credential_store",
+      "holds_secret_for": "dir:svc-backup",
+      "asset": null
+     }
+    ],
+    "assets": [],
+    "realization": {
+     "symbolic": "laptop",
+     "container_image": null,
+     "vm_template": null,
+     "emulator": null,
+     "cpu": null,
+     "memory_mb": null
+    }
+   }
+  ],
+  "accounts": [
+   {
+    "id": "fw-admin",
+    "kind": "device",
+    "user": null,
+    "host": "office-fw",
+    "display_name": "fw-admin",
+    "privileged": false,
+    "least_privilege": false,
+    "mfa": false,
+    "mfa_supported": true,
+    "recovery_via": null,
+    "disabled": false
+   },
+   {
+    "id": "dir:front-desk",
+    "kind": "directory",
+    "user": "front-desk",
+    "host": null,
+    "display_name": "dir:front-desk",
+    "privileged": false,
+    "least_privilege": false,
+    "mfa": false,
+    "mfa_supported": true,
+    "recovery_via": null,
+    "disabled": false
+   },
+   {
+    "id": "dir:clinician-1",
+    "kind": "directory",
+    "user": "clinician-1",
+    "host": null,
+    "display_name": "dir:clinician-1",
+    "privileged": false,
+    "least_privilege": false,
+    "mfa": false,
+    "mfa_supported": true,
+    "recovery_via": null,
+    "disabled": false
+   },
+   {
+    "id": "dir:clinician-2",
+    "kind": "directory",
+    "user": "clinician-2",
+    "host": null,
+    "display_name": "dir:clinician-2",
+    "privileged": false,
+    "least_privilege": false,
+    "mfa": false,
+    "mfa_supported": true,
+    "recovery_via": null,
+    "disabled": false
+   },
+   {
+    "id": "dir:manager",
+    "kind": "directory",
+    "user": "manager",
+    "host": null,
+    "display_name": "dir:manager",
+    "privileged": false,
+    "least_privilege": false,
+    "mfa": false,
+    "mfa_supported": true,
+    "recovery_via": null,
+    "disabled": false
+   },
+   {
+    "id": "dir:it",
+    "kind": "directory",
+    "user": "it",
+    "host": null,
+    "display_name": "dir:it",
+    "privileged": false,
+    "least_privilege": false,
+    "mfa": false,
+    "mfa_supported": true,
+    "recovery_via": null,
+    "disabled": false
+   },
+   {
+    "id": "dir:svc-backup",
+    "kind": "directory",
+    "user": null,
+    "host": null,
+    "display_name": "dir:svc-backup",
+    "privileged": true,
+    "least_privilege": false,
+    "mfa": false,
+    "mfa_supported": true,
+    "recovery_via": null,
+    "disabled": false
+   },
+   {
+    "id": "vpn-local",
+    "kind": "device",
+    "user": null,
+    "host": "remote-gw",
+    "display_name": "vpn-local",
+    "privileged": false,
+    "least_privilege": false,
+    "mfa": false,
+    "mfa_supported": true,
+    "recovery_via": null,
+    "disabled": false
+   },
+   {
+    "id": "printer-admin",
+    "kind": "device",
+    "user": null,
+    "host": "mfp-1",
+    "display_name": "printer-admin",
+    "privileged": false,
+    "least_privilege": false,
+    "mfa": false,
+    "mfa_supported": true,
+    "recovery_via": null,
+    "disabled": false
+   },
+   {
+    "id": "mail-front-desk",
+    "kind": "cloud",
+    "user": "front-desk",
+    "host": null,
+    "display_name": "mail-front-desk",
+    "privileged": false,
+    "least_privilege": false,
+    "mfa": false,
+    "mfa_supported": true,
+    "recovery_via": null,
+    "disabled": false
+   },
+   {
+    "id": "mail-clinician-1",
+    "kind": "cloud",
+    "user": "clinician-1",
+    "host": null,
+    "display_name": "mail-clinician-1",
+    "privileged": false,
+    "least_privilege": false,
+    "mfa": false,
+    "mfa_supported": true,
+    "recovery_via": null,
+    "disabled": false
+   }
+  ],
+  "cloud": [
+   {
+    "id": "svc-mail-front-desk",
+    "kind": "email",
+    "domain": "mail-front-desk.example",
+    "accounts": [
+     "mail-front-desk"
+    ]
+   },
+   {
+    "id": "svc-mail-clinician-1",
+    "kind": "email",
+    "domain": "mail-clinician-1.example",
+    "accounts": [
+     "mail-clinician-1"
+    ]
+   }
+  ],
+  "assets": [
+   {
+    "id": "patient-records",
+    "name": "Patient records",
+    "kind": "data",
+    "location": "ehr-server",
+    "share": null,
+    "size_mb": 800,
+    "content_generator": "patient_records"
+   },
+   {
+    "id": "schedule-db",
+    "name": "Appointment schedule",
+    "kind": "data",
+    "location": "ehr-server",
+    "share": null,
+    "size_mb": 50,
+    "content_generator": "appointments"
+   },
+   {
+    "id": "office-files",
+    "name": "Office files",
+    "kind": "data",
+    "location": "fs01",
+    "share": "shared",
+    "size_mb": 600,
+    "content_generator": "documents"
+   },
+   {
+    "id": "scan-archive",
+    "name": "Scanned referral letters",
+    "kind": "data",
+    "location": "fs01",
+    "share": "scans",
+    "size_mb": 200,
+    "content_generator": "scanned_letters"
+   },
+   {
+    "id": "mailbox-front-desk",
+    "name": "front-desk mailbox (patient correspondence)",
+    "kind": "data",
+    "location": "mail-front-desk",
+    "share": null,
+    "size_mb": 100,
+    "content_generator": "mailbox"
+   },
+   {
+    "id": "mailbox-clinician-1",
+    "name": "clinician-1 mailbox (patient correspondence)",
+    "kind": "data",
+    "location": "mail-clinician-1",
+    "share": null,
+    "size_mb": 100,
+    "content_generator": "mailbox"
+   }
+  ],
+  "sensors": [
+   {
+    "id": "edge-fw",
+    "kind": "router_fw",
+    "host": "office-fw",
+    "enabled": true,
+    "format": "jsonl"
+   },
+   {
+    "id": "edge-flow",
+    "kind": "flow",
+    "host": "office-fw",
+    "enabled": false,
+    "format": "zeek-conn"
+   },
+   {
+    "id": "edge-dns",
+    "kind": "dns",
+    "host": "office-fw",
+    "enabled": false,
+    "format": "zeek-dns"
+   },
+   {
+    "id": "auth-dc01",
+    "kind": "host_auth",
+    "host": "dc01",
+    "enabled": true,
+    "format": "jsonl"
+   },
+   {
+    "id": "auth-fs01",
+    "kind": "host_auth",
+    "host": "fs01",
+    "enabled": true,
+    "format": "jsonl"
+   },
+   {
+    "id": "auth-ehr-server",
+    "kind": "host_auth",
+    "host": "ehr-server",
+    "enabled": true,
+    "format": "jsonl"
+   },
+   {
+    "id": "auth-remote-gw",
+    "kind": "host_auth",
+    "host": "remote-gw",
+    "enabled": true,
+    "format": "jsonl"
+   },
+   {
+    "id": "auth-ws-front-desk",
+    "kind": "host_auth",
+    "host": "ws-front-desk",
+    "enabled": true,
+    "format": "jsonl"
+   },
+   {
+    "id": "auth-pc-clinician-1",
+    "kind": "host_auth",
+    "host": "pc-clinician-1",
+    "enabled": true,
+    "format": "jsonl"
+   },
+   {
+    "id": "auth-ws-clinician-2",
+    "kind": "host_auth",
+    "host": "ws-clinician-2",
+    "enabled": true,
+    "format": "jsonl"
+   },
+   {
+    "id": "auth-ws-manager",
+    "kind": "host_auth",
+    "host": "ws-manager",
+    "enabled": true,
+    "format": "jsonl"
+   },
+   {
+    "id": "auth-admin-laptop",
+    "kind": "host_auth",
+    "host": "admin-laptop",
+    "enabled": true,
+    "format": "jsonl"
+   },
+   {
+    "id": "signin-mail-front-desk",
+    "kind": "cloud_signin",
+    "host": null,
+    "enabled": true,
+    "format": "jsonl"
+   },
+   {
+    "id": "signin-mail-clinician-1",
+    "kind": "cloud_signin",
+    "host": null,
+    "enabled": true,
+    "format": "jsonl"
+   },
+   {
+    "id": "mail-gw",
+    "kind": "mail_gateway",
+    "host": null,
+    "enabled": true,
+    "format": "jsonl"
+   },
+   {
+    "id": "uptime",
+    "kind": "uptime",
+    "host": null,
+    "enabled": true,
+    "format": "jsonl"
+   }
+  ],
+  "backups": [
+   {
+    "id": "fs01-bk-weekly",
+    "host": "fs01",
+    "taken": "D-7 02:00",
+    "assets": [
+     "office-files",
+     "scan-archive"
+    ]
+   },
+   {
+    "id": "fs01-bk-daily",
+    "host": "fs01",
+    "taken": "D-1 02:00",
+    "assets": [
+     "office-files",
+     "scan-archive"
+    ]
+   },
+   {
+    "id": "ehr-server-bk-weekly",
+    "host": "ehr-server",
+    "taken": "D-7 02:00",
+    "assets": [
+     "patient-records",
+     "schedule-db"
+    ]
+   },
+   {
+    "id": "ehr-server-bk-daily",
+    "host": "ehr-server",
+    "taken": "D-1 02:00",
+    "assets": [
+     "patient-records",
+     "schedule-db"
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,321 @@
+{
+ "routine": {
+  "activities": [
+   {
+    "at": 181,
+    "kind": "parent_travel_login",
+    "actor": null,
+    "params": {}
+   },
+   {
+    "at": 460,
+    "kind": "nas_backup",
+    "actor": null,
+    "params": {}
+   }
+  ],
+  "jobs": [],
+  "twin": {
+   "kind": "owner_remote_login",
+   "at": 65,
+   "host": "isp-gateway",
+   "service": "http_admin",
+   "account": null
+  },
+  "background_scan_interval": [
+   20,
+   70
+  ],
+  "friction_on": true
+ },
+ "truth": {
+  "credentials": [
+   {
+    "account": "router-admin",
+    "state": "weak",
+    "breached": false,
+    "secret": "summer2024"
+   },
+   {
+    "account": "nas-admin",
+    "state": "default",
+    "breached": false,
+    "secret": "admin"
+   },
+   {
+    "account": "camera-admin",
+    "state": "default",
+    "breached": false,
+    "secret": "admin"
+   },
+   {
+    "account": "email-a",
+    "state": "strong",
+    "breached": false,
+    "secret": "Rz30ede659cf6b0e"
+   },
+   {
+    "account": "email-b",
+    "state": "strong",
+    "breached": false,
+    "secret": "Rzae2fdcf1f21c6f"
+   },
+   {
+    "account": "cloud-photos",
+    "state": "strong",
+    "breached": false,
+    "secret": "Rz6120c1eb62de2d"
+   }
+  ],
+  "weaknesses": [
+   {
+    "id": "w01",
+    "kind": "weak_password",
+    "host": "isp-gateway",
+    "service": null,
+    "account": "router-admin",
+    "share": null,
+    "implant": null,
+    "advisory": null,
+    "cvss": 8.1,
+    "red_herring": false,
+    "herring_reason": "",
+    "source": "planted"
+   },
+   {
+    "id": "w02",
+    "kind": "public_cve",
+    "host": "isp-gateway",
+    "service": "http_admin",
+    "account": null,
+    "share": null,
+    "implant": null,
+    "advisory": {
+     "id": "CVE-SIM-2026-4645",
+     "cvss": 9.5,
+     "title": "Software with a public vulnerability",
+     "affected_product": "HomeGate OS",
+     "affected_version": "3.2.1",
+     "fixed_in": "3.2.1+"
+    },
+    "cvss": 9.5,
+    "red_herring": false,
+    "herring_reason": "",
+    "source": "planted"
+   },
+   {
+    "id": "w03",
+    "kind": "default_password",
+    "host": "diskstation",
+    "service": null,
+    "account": "nas-admin",
+    "share": null,
+    "implant": null,
+    "advisory": null,
+    "cvss": 9.8,
+    "red_herring": false,
+    "herring_reason": "",
+    "source": "planted"
+   },
+   {
+    "id": "w04",
+    "kind": "public_cve",
+    "host": "diskstation",
+    "service": "photo_app",
+    "account": null,
+    "share": null,
+    "implant": null,
+    "advisory": {
+     "id": "CVE-SIM-2026-4992",
+     "cvss": 7.7,
+     "title": "Software with a public vulnerability",
+     "affected_product": "PhotoStation",
+     "affected_version": "6.8",
+     "fixed_in": "6.8+"
+    },
+    "cvss": 7.7,
+    "red_herring": false,
+    "herring_reason": "",
+    "source": "planted"
+   },
+   {
+    "id": "w05",
+    "kind": "default_password",
+    "host": "doorbell-cam",
+    "service": null,
+    "account": "camera-admin",
+    "share": null,
+    "implant": null,
+    "advisory": null,
+    "cvss": 9.8,
+    "red_herring": false,
+    "herring_reason": "",
+    "source": "planted"
+   },
+   {
+    "id": "w06",
+    "kind": "public_cve",
+    "host": "doorbell-cam",
+    "service": "http_admin",
+    "account": null,
+    "share": null,
+    "implant": null,
+    "advisory": {
+     "id": "CVE-SIM-2026-5059",
+     "cvss": 8.6,
+     "title": "Software with a public vulnerability",
+     "affected_product": "CamWeb",
+     "affected_version": "2.1",
+     "fixed_in": "2.1+"
+    },
+    "cvss": 8.6,
+    "red_herring": false,
+    "herring_reason": "",
+    "source": "planted"
+   },
+   {
+    "id": "w07",
+    "kind": "upnp_forward",
+    "host": "doorbell-cam",
+    "service": "http_admin",
+    "account": null,
+    "share": null,
+    "implant": null,
+    "advisory": null,
+    "cvss": 5.3,
+    "red_herring": false,
+    "herring_reason": "",
+    "source": "planted"
+   },
+   {
+    "id": "w08",
+    "kind": "exposed_service",
+    "host": "diskstation",
+    "service": "nas_web",
+    "account": null,
+    "share": null,
+    "implant": null,
+    "advisory": null,
+    "cvss": 5.3,
+    "red_herring": false,
+    "herring_reason": "",
+    "source": "planted"
+   },
+   {
+    "id": "w09",
+    "kind": "exposed_service",
+    "host": "isp-gateway",
+    "service": "http_admin",
+    "account": null,
+    "share": null,
+    "implant": null,
+    "advisory": null,
+    "cvss": 6.5,
+    "red_herring": false,
+    "herring_reason": "",
+    "source": "planted"
+   },
+   {
+    "id": "w10",
+    "kind": "missing_mfa",
+    "host": null,
+    "service": null,
+    "account": "email-b",
+    "share": null,
+    "implant": null,
+    "advisory": null,
+    "cvss": 6.5,
+    "red_herring": false,
+    "herring_reason": "",
+    "source": "planted"
+   },
+   {
+    "id": "w11",
+    "kind": "missing_mfa",
+    "host": null,
+    "service": null,
+    "account": "cloud-photos",
+    "share": null,
+    "implant": null,
+    "advisory": null,
+    "cvss": 6.5,
+    "red_herring": false,
+    "herring_reason": "",
+    "source": "planted"
+   },
+   {
+    "id": "w12",
+    "kind": "public_cve",
+    "host": "living-room-console",
+    "service": "game",
+    "account": null,
+    "share": null,
+    "implant": null,
+    "advisory": {
+     "id": "CVE-SIM-2026-5077",
+     "cvss": 9.1,
+     "title": "Software with a public vulnerability",
+     "affected_product": "",
+     "affected_version": "",
+     "fixed_in": ""
+    },
+    "cvss": 9.1,
+    "red_herring": true,
+    "herring_reason": "needs local network play mode, disabled",
+    "source": "planted"
+   },
+   {
+    "id": "w13",
+    "kind": "public_cve",
+    "host": "diskstation",
+    "service": "smb",
+    "account": null,
+    "share": null,
+    "implant": null,
+    "advisory": {
+     "id": "CVE-SIM-2026-5374",
+     "cvss": 8.8,
+     "title": "Software with a public vulnerability",
+     "affected_product": "NASOS SMB",
+     "affected_version": "",
+     "fixed_in": ""
+    },
+    "cvss": 8.8,
+    "red_herring": true,
+    "herring_reason": "affects SMBv1 only; SMBv1 is off",
+    "source": "planted"
+   }
+  ],
+  "patch_effects": [
+   {
+    "host": "isp-gateway",
+    "effect": "none",
+    "service": null,
+    "minutes": null
+   },
+   {
+    "host": "diskstation",
+    "effect": "none",
+    "service": null,
+    "minutes": null
+   },
+   {
+    "host": "doorbell-cam",
+    "effect": "reset_password",
+    "service": null,
+    "minutes": null
+   }
+  ],
+  "implants": [],
+  "poisoned_backups": [
+   "diskstation-bk-daily"
+  ],
+  "remote_access_mode": {
+   "doorbell-cam": "cloud_relay"
+  },
+  "attackers": [],
+  "flood": null,
+  "unrelated_outages": []
+ },
+ "scenario_id": "family-s3-t3-twin"
+}

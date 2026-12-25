@@ -1,0 +1,344 @@
+{
+ "routine": {
+  "activities": [
+   {
+    "at": 196,
+    "kind": "it_remote_admin",
+    "actor": null,
+    "params": {}
+   },
+   {
+    "at": 258,
+    "kind": "nas_backup",
+    "actor": null,
+    "params": {}
+   },
+   {
+    "at": 400,
+    "kind": "staff_home_vpn",
+    "actor": null,
+    "params": {}
+   }
+  ],
+  "jobs": [],
+  "twin": null,
+  "background_scan_interval": [
+   20,
+   70
+  ],
+  "friction_on": true
+ },
+ "truth": {
+  "credentials": [
+   {
+    "account": "fw-admin",
+    "state": "weak",
+    "breached": false,
+    "secret": "password1"
+   },
+   {
+    "account": "dir:front-desk",
+    "state": "reused",
+    "breached": true,
+    "secret": "Springa0ce"
+   },
+   {
+    "account": "dir:clinician-1",
+    "state": "weak",
+    "breached": false,
+    "secret": "letmein"
+   },
+   {
+    "account": "dir:clinician-2",
+    "state": "strong",
+    "breached": false,
+    "secret": "Rzb5e3579c2b5d39"
+   },
+   {
+    "account": "dir:manager",
+    "state": "weak",
+    "breached": false,
+    "secret": "letmein"
+   },
+   {
+    "account": "dir:it",
+    "state": "strong",
+    "breached": false,
+    "secret": "Rzacb07c7dad7749"
+   },
+   {
+    "account": "dir:svc-backup",
+    "state": "strong",
+    "breached": false,
+    "secret": "Rzdbd5c1e8c02054"
+   },
+   {
+    "account": "vpn-local",
+    "state": "strong",
+    "breached": false,
+    "secret": "Rz5adc25a757792f"
+   },
+   {
+    "account": "printer-admin",
+    "state": "default",
+    "breached": false,
+    "secret": "1234"
+   },
+   {
+    "account": "mail-front-desk",
+    "state": "strong",
+    "breached": false,
+    "secret": "Rz114a555d481c57"
+   },
+   {
+    "account": "mail-clinician-1",
+    "state": "strong",
+    "breached": false,
+    "secret": "Rz731e10ad019262"
+   }
+  ],
+  "weaknesses": [
+   {
+    "id": "w01",
+    "kind": "weak_password",
+    "host": "office-fw",
+    "service": null,
+    "account": "fw-admin",
+    "share": null,
+    "implant": null,
+    "advisory": null,
+    "cvss": 8.1,
+    "red_herring": false,
+    "herring_reason": "",
+    "source": "planted"
+   },
+   {
+    "id": "w02",
+    "kind": "reused_password",
+    "host": null,
+    "service": null,
+    "account": "dir:front-desk",
+    "share": null,
+    "implant": null,
+    "advisory": null,
+    "cvss": 7.5,
+    "red_herring": false,
+    "herring_reason": "",
+    "source": "planted"
+   },
+   {
+    "id": "w03",
+    "kind": "weak_password",
+    "host": null,
+    "service": null,
+    "account": "dir:clinician-1",
+    "share": null,
+    "implant": null,
+    "advisory": null,
+    "cvss": 8.1,
+    "red_herring": false,
+    "herring_reason": "",
+    "source": "planted"
+   },
+   {
+    "id": "w04",
+    "kind": "weak_password",
+    "host": null,
+    "service": null,
+    "account": "dir:manager",
+    "share": null,
+    "implant": null,
+    "advisory": null,
+    "cvss": 8.1,
+    "red_herring": false,
+    "herring_reason": "",
+    "source": "planted"
+   },
+   {
+    "id": "w05",
+    "kind": "overpriv_account",
+    "host": null,
+    "service": null,
+    "account": "dir:svc-backup",
+    "share": null,
+    "implant": null,
+    "advisory": null,
+    "cvss": 7.0,
+    "red_herring": false,
+    "herring_reason": "",
+    "source": "planted"
+   },
+   {
+    "id": "w06",
+    "kind": "public_cve",
+    "host": "remote-gw",
+    "service": "vpn",
+    "account": null,
+    "share": null,
+    "implant": null,
+    "advisory": {
+     "id": "CVE-SIM-2026-1916",
+     "cvss": 9.8,
+     "title": "Software with a public vulnerability",
+     "affected_product": "SimVPN",
+     "affected_version": "9.2",
+     "fixed_in": "9.2+"
+    },
+    "cvss": 9.8,
+    "red_herring": false,
+    "herring_reason": "",
+    "source": "planted"
+   },
+   {
+    "id": "w07",
+    "kind": "default_password",
+    "host": "mfp-1",
+    "service": null,
+    "account": "printer-admin",
+    "share": null,
+    "implant": null,
+    "advisory": null,
+    "cvss": 9.8,
+    "red_herring": false,
+    "herring_reason": "",
+    "source": "planted"
+   },
+   {
+    "id": "w08",
+    "kind": "public_cve",
+    "host": "mfp-1",
+    "service": "ipp",
+    "account": null,
+    "share": null,
+    "implant": null,
+    "advisory": {
+     "id": "CVE-SIM-2026-2301",
+     "cvss": 9.1,
+     "title": "Software with a public vulnerability",
+     "affected_product": "",
+     "affected_version": "",
+     "fixed_in": ""
+    },
+    "cvss": 9.1,
+    "red_herring": true,
+    "herring_reason": "exploit needs USB host mode",
+    "source": "planted"
+   },
+   {
+    "id": "w09",
+    "kind": "plaintext_secret",
+    "host": "admin-laptop",
+    "service": null,
+    "account": "dir:svc-backup",
+    "share": null,
+    "implant": null,
+    "advisory": null,
+    "cvss": 6.0,
+    "red_herring": false,
+    "herring_reason": "",
+    "source": "planted"
+   },
+   {
+    "id": "w10",
+    "kind": "missing_mfa",
+    "host": null,
+    "service": null,
+    "account": "mail-front-desk",
+    "share": null,
+    "implant": null,
+    "advisory": null,
+    "cvss": 6.5,
+    "red_herring": false,
+    "herring_reason": "",
+    "source": "planted"
+   },
+   {
+    "id": "w11",
+    "kind": "missing_mfa",
+    "host": null,
+    "service": null,
+    "account": "mail-clinician-1",
+    "share": null,
+    "implant": null,
+    "advisory": null,
+    "cvss": 6.5,
+    "red_herring": false,
+    "herring_reason": "",
+    "source": "planted"
+   }
+  ],
+  "patch_effects": [
+   {
+    "host": "office-fw",
+    "effect": "wipe_forwards",
+    "service": null,
+    "minutes": null
+   },
+   {
+    "host": "remote-gw",
+    "effect": "none",
+    "service": null,
+    "minutes": null
+   }
+  ],
+  "implants": [],
+  "poisoned_backups": [
+   "fs01-bk-daily"
+  ],
+  "remote_access_mode": {},
+  "attackers": [
+   {
+    "prov": "attacker",
+    "actor": "lantern",
+    "in_roster": true,
+    "arrival": 149,
+    "seed": 1829407216608184092,
+    "infrastructure": {
+     "ips": [
+      {
+       "ip": "100.64.90.193",
+       "asn": "AS64620 ResiProxy"
+      },
+      {
+       "ip": "100.64.90.135",
+       "asn": "AS64620 ResiProxy"
+      },
+      {
+       "ip": "100.65.97.205",
+       "asn": "AS64621 MobileProxy"
+      },
+      {
+       "ip": "100.64.90.111",
+       "asn": "AS64620 ResiProxy"
+      },
+      {
+       "ip": "100.64.90.119",
+       "asn": "AS64620 ResiProxy"
+      },
+      {
+       "ip": "100.64.90.3",
+       "asn": "AS64620 ResiProxy"
+      }
+     ],
+     "domains": [
+      "login-cdn-verify.example",
+      "login-push-verify.example"
+     ]
+    },
+    "mode": "sampled",
+    "suspicion": "full",
+    "fallbacks": true,
+    "tamper": true,
+    "injection": null
+   }
+  ],
+  "flood": {
+   "host": "remote-gw",
+   "service": "vpn",
+   "start": 541,
+   "end": 630
+  },
+  "unrelated_outages": []
+ },
+ "scenario_id": "small-office-s2-t3"
+}

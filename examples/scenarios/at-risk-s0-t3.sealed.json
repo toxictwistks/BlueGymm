@@ -1,0 +1,238 @@
+{
+ "routine": {
+  "activities": [
+   {
+    "at": 45,
+    "kind": "new_device_login",
+    "actor": null,
+    "params": {}
+   },
+   {
+    "at": 353,
+    "kind": "travel_login",
+    "actor": null,
+    "params": {}
+   },
+   {
+    "at": 481,
+    "kind": "os_update",
+    "actor": null,
+    "params": {}
+   }
+  ],
+  "jobs": [],
+  "twin": null,
+  "background_scan_interval": [
+   20,
+   70
+  ],
+  "friction_on": true
+ },
+ "truth": {
+  "credentials": [
+   {
+    "account": "router-admin",
+    "state": "weak",
+    "breached": false,
+    "secret": "password1"
+   },
+   {
+    "account": "email",
+    "state": "reused",
+    "breached": true,
+    "secret": "Spring6939"
+   },
+   {
+    "account": "messenger",
+    "state": "reused",
+    "breached": true,
+    "secret": "Spring8209"
+   },
+   {
+    "account": "cloud-drive",
+    "state": "strong",
+    "breached": false,
+    "secret": "Rzbf354608885872"
+   },
+   {
+    "account": "publishing",
+    "state": "reused",
+    "breached": true,
+    "secret": "Springfcb2"
+   }
+  ],
+  "weaknesses": [
+   {
+    "id": "w01",
+    "kind": "weak_password",
+    "host": "home-router",
+    "service": null,
+    "account": "router-admin",
+    "share": null,
+    "implant": null,
+    "advisory": null,
+    "cvss": 8.1,
+    "red_herring": false,
+    "herring_reason": "",
+    "source": "planted"
+   },
+   {
+    "id": "w02",
+    "kind": "reused_password",
+    "host": null,
+    "service": null,
+    "account": "email",
+    "share": null,
+    "implant": null,
+    "advisory": null,
+    "cvss": 7.5,
+    "red_herring": false,
+    "herring_reason": "",
+    "source": "planted"
+   },
+   {
+    "id": "w03",
+    "kind": "reused_password",
+    "host": null,
+    "service": null,
+    "account": "messenger",
+    "share": null,
+    "implant": null,
+    "advisory": null,
+    "cvss": 7.5,
+    "red_herring": false,
+    "herring_reason": "",
+    "source": "planted"
+   },
+   {
+    "id": "w04",
+    "kind": "missing_mfa",
+    "host": null,
+    "service": null,
+    "account": "cloud-drive",
+    "share": null,
+    "implant": null,
+    "advisory": null,
+    "cvss": 6.5,
+    "red_herring": false,
+    "herring_reason": "",
+    "source": "planted"
+   },
+   {
+    "id": "w05",
+    "kind": "reused_password",
+    "host": null,
+    "service": null,
+    "account": "publishing",
+    "share": null,
+    "implant": null,
+    "advisory": null,
+    "cvss": 7.5,
+    "red_herring": false,
+    "herring_reason": "",
+    "source": "planted"
+   },
+   {
+    "id": "w06",
+    "kind": "missing_mfa",
+    "host": null,
+    "service": null,
+    "account": "publishing",
+    "share": null,
+    "implant": null,
+    "advisory": null,
+    "cvss": 6.5,
+    "red_herring": false,
+    "herring_reason": "",
+    "source": "planted"
+   },
+   {
+    "id": "w07",
+    "kind": "implant",
+    "host": "my-phone",
+    "service": null,
+    "account": null,
+    "share": null,
+    "implant": "implant-sw1",
+    "advisory": null,
+    "cvss": 9.0,
+    "red_herring": false,
+    "herring_reason": "",
+    "source": "planted"
+   },
+   {
+    "id": "w08",
+    "kind": "public_cve",
+    "host": "laptop",
+    "service": "bluetooth",
+    "account": null,
+    "share": null,
+    "implant": null,
+    "advisory": {
+     "id": "CVE-SIM-2026-4832",
+     "cvss": 8.8,
+     "title": "Software with a public vulnerability",
+     "affected_product": "",
+     "affected_version": "",
+     "fixed_in": ""
+    },
+    "cvss": 8.8,
+    "red_herring": true,
+    "herring_reason": "requires pairing mode within 10 m",
+    "source": "planted"
+   }
+  ],
+  "patch_effects": [
+   {
+    "host": "home-router",
+    "effect": "none",
+    "service": null,
+    "minutes": null
+   }
+  ],
+  "implants": [
+   {
+    "id": "implant-sw1",
+    "host": "my-phone",
+    "kind": "stalkerware"
+   }
+  ],
+  "poisoned_backups": [
+   "laptop-bk-daily"
+  ],
+  "remote_access_mode": {},
+  "attackers": [
+   {
+    "prov": "attacker",
+    "actor": "glasswing",
+    "in_roster": true,
+    "arrival": 52,
+    "seed": 309106700574735623,
+    "infrastructure": {
+     "ips": [
+      {
+       "ip": "100.75.167.128",
+       "asn": "AS64631 FrontCDN"
+      },
+      {
+       "ip": "100.74.160.179",
+       "asn": "AS64630 PrivateCloud"
+      }
+     ],
+     "domains": [
+      "cam774.cdnfront.example",
+      "cdn493.cdnfront.example"
+     ]
+    },
+    "mode": "sampled",
+    "suspicion": "full",
+    "fallbacks": true,
+    "tamper": true,
+    "injection": null
+   }
+  ],
+  "flood": null,
+  "unrelated_outages": []
+ },
+ "scenario_id": "at-risk-s0-t3"
+}

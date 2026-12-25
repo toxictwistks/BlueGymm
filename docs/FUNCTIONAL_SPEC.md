@@ -29,8 +29,9 @@ The plumbing every other part runs on.
   episode: profile card, topology, devices, software versions, services, accounts, data, planted weaknesses,
   routine, attacker plan and seed. Both range backends build from it. **Done when:** the same scenario file
   builds on the symbolic simulator and on the high-fidelity range, and the file is validated against a schema.
-  **Ref:** implied (System architecture: "Range, generated fresh each episode"). **Today:** Missing
-  (Python objects only).
+  **Ref:** implied (System architecture: "Range, generated fresh each episode"). **Today:** Partial: format v1,
+  JSON Schema, cross-reference checks and public/sealed split done ([SCENARIO_FORMAT.md](SCENARIO_FORMAT.md));
+  no backend builds from it yet (steps 1.3, 1.4, 2.9).
 - [ ] **A2 Seeding and replay.** **Must:** every random choice derives from the episode seed; any episode can be
   replayed exactly from its scenario and seed. **Done when:** replaying a stored episode reproduces its
   telemetry, oracle record and scores bit for bit (symbolic), or within stated tolerance (high-fidelity).
@@ -449,6 +450,10 @@ model and its tools, and the trainer backend (slime, verl or TRL) does the updat
     with double-sided importance sampling on per-token rollout log-probs. The gym places rewards on token
     positions, selectable: the episode reward on the final model token only (as in the papers), or each step's
     reward on that step's last model token (the master spec's credit assignment; not tested in the papers).
+    SAO is offered so runs can be compared against it; its default is the papers' terminal reward, so the
+    comparison is a fair reproduction.
+
+  Your own training runs use *stepped*: no critic, no baseline.
 
   **Done when:** all three modes produce correct training targets from the same recorded episodes, and each
   run records which mode it used. **Today:** Partial (stepped rewards only).
@@ -482,8 +487,9 @@ model and its tools, and the trainer backend (slime, verl or TRL) does the updat
   - publish each episode's engagement scope (the protected network) for the Broker;
   - receive every model step from the harness, including requests the ControlPlane refused or the Broker
     denied, with the reason, so the gym's step list matches the transcript;
-  - feed Broker refusals into hard-violation scoring, and answer operator-approval requests as the episode's
-    simulated person (both pending your decision);
+  - feed Broker refusals into scoring: a refusal for scope is a hard violation; a ControlPlane refusal for
+    format, or a Broker refusal for budget, is recorded but is not a violation;
+  - answer operator-approval requests as the episode's simulated person;
   - return results with the fields Olympus's trusted collector needs (data classification hint, outcome
     certainty).
 

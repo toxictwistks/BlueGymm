@@ -177,3 +177,15 @@ behind some of them are at the end.
   NAS/UPnP holes.
 - Ou et al., MulVAL (Princeton TR-735, 2005): basis for the attack-graph model.
 - Sophos Active Adversary 2025 and Huntress 2025 time-to-ransom figures: sanity check on attacker budgets.
+
+## Decisions you made (after the first build)
+
+66. **Training algorithm for your runs**: stepped rewards, no critic, no baseline. GRPO-style group average and
+    SAO are offered as selectable modes for comparison.
+67. **SAO reward placement**: defaults to the papers' terminal reward (fair reproduction); per-step placement is
+    an option.
+68. **Refusals**: a Broker refusal for scope is a hard violation; format refusals (ControlPlane) and budget
+    refusals are recorded but are not violations.
+69. **Operator approvals** during episodes are answered by the episode's simulated person (my proposal; you
+    can change it).
+70. **Trainer order**: slime first, then verl and TRL.

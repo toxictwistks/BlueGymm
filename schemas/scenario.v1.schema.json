@@ -1,0 +1,2779 @@
+{
+ "$defs": {
+  "Account": {
+   "additionalProperties": false,
+   "properties": {
+    "id": {
+     "maxLength": 80,
+     "minLength": 1,
+     "pattern": "^[a-z0-9][a-z0-9:_.\\-*]*$",
+     "title": "Id",
+     "type": "string"
+    },
+    "kind": {
+     "$ref": "#/$defs/AccountKind"
+    },
+    "user": {
+     "anyOf": [
+      {
+       "maxLength": 80,
+       "minLength": 1,
+       "pattern": "^[a-z0-9][a-z0-9:_.\\-*]*$",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "User"
+    },
+    "host": {
+     "anyOf": [
+      {
+       "maxLength": 80,
+       "minLength": 1,
+       "pattern": "^[a-z0-9][a-z0-9:_.\\-*]*$",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Host"
+    },
+    "display_name": {
+     "default": "",
+     "title": "Display Name",
+     "type": "string"
+    },
+    "privileged": {
+     "default": false,
+     "title": "Privileged",
+     "type": "boolean"
+    },
+    "least_privilege": {
+     "default": false,
+     "title": "Least Privilege",
+     "type": "boolean"
+    },
+    "mfa": {
+     "default": false,
+     "title": "Mfa",
+     "type": "boolean"
+    },
+    "mfa_supported": {
+     "default": true,
+     "title": "Mfa Supported",
+     "type": "boolean"
+    },
+    "recovery_via": {
+     "anyOf": [
+      {
+       "maxLength": 80,
+       "minLength": 1,
+       "pattern": "^[a-z0-9][a-z0-9:_.\\-*]*$",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Recovery Via"
+    },
+    "disabled": {
+     "default": false,
+     "title": "Disabled",
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "id",
+    "kind"
+   ],
+   "title": "Account",
+   "type": "object"
+  },
+  "AccountKind": {
+   "enum": [
+    "device",
+    "local",
+    "directory",
+    "cloud",
+    "app",
+    "service"
+   ],
+   "title": "AccountKind",
+   "type": "string"
+  },
+  "Activity": {
+   "additionalProperties": false,
+   "properties": {
+    "at": {
+     "maximum": 20160,
+     "minimum": 0,
+     "title": "At",
+     "type": "integer"
+    },
+    "kind": {
+     "title": "Kind",
+     "type": "string"
+    },
+    "actor": {
+     "anyOf": [
+      {
+       "maxLength": 80,
+       "minLength": 1,
+       "pattern": "^[a-z0-9][a-z0-9:_.\\-*]*$",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Actor"
+    },
+    "params": {
+     "additionalProperties": true,
+     "default": {},
+     "title": "Params",
+     "type": "object"
+    }
+   },
+   "required": [
+    "at",
+    "kind"
+   ],
+   "title": "Activity",
+   "type": "object"
+  },
+  "Advisory": {
+   "additionalProperties": false,
+   "properties": {
+    "id": {
+     "pattern": "^CVE-SIM-\\d{4}-\\d{4,}$",
+     "title": "Id",
+     "type": "string"
+    },
+    "cvss": {
+     "maximum": 10,
+     "minimum": 0,
+     "title": "Cvss",
+     "type": "number"
+    },
+    "title": {
+     "default": "",
+     "title": "Title",
+     "type": "string"
+    },
+    "affected_product": {
+     "default": "",
+     "title": "Affected Product",
+     "type": "string"
+    },
+    "affected_version": {
+     "default": "",
+     "title": "Affected Version",
+     "type": "string"
+    },
+    "fixed_in": {
+     "default": "",
+     "title": "Fixed In",
+     "type": "string"
+    }
+   },
+   "required": [
+    "id",
+    "cvss"
+   ],
+   "title": "Advisory",
+   "type": "object"
+  },
+  "Asset": {
+   "additionalProperties": false,
+   "properties": {
+    "id": {
+     "maxLength": 80,
+     "minLength": 1,
+     "pattern": "^[a-z0-9][a-z0-9:_.\\-*]*$",
+     "title": "Id",
+     "type": "string"
+    },
+    "name": {
+     "title": "Name",
+     "type": "string"
+    },
+    "kind": {
+     "$ref": "#/$defs/AssetKind",
+     "default": "data"
+    },
+    "location": {
+     "maxLength": 80,
+     "minLength": 1,
+     "pattern": "^[a-z0-9][a-z0-9:_.\\-*]*$",
+     "title": "Location",
+     "type": "string"
+    },
+    "share": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Share"
+    },
+    "size_mb": {
+     "default": 100,
+     "minimum": 0,
+     "title": "Size Mb",
+     "type": "integer"
+    },
+    "content_generator": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Content Generator"
+    }
+   },
+   "required": [
+    "id",
+    "name",
+    "location"
+   ],
+   "title": "Asset",
+   "type": "object"
+  },
+  "AssetKind": {
+   "enum": [
+    "data",
+    "device",
+    "location",
+    "secret",
+    "integrity",
+    "compute"
+   ],
+   "title": "AssetKind",
+   "type": "string"
+  },
+  "AttackerPlan": {
+   "additionalProperties": false,
+   "properties": {
+    "prov": {
+     "maxLength": 80,
+     "minLength": 1,
+     "pattern": "^[a-z0-9][a-z0-9:_.\\-*]*$",
+     "title": "Prov",
+     "type": "string"
+    },
+    "actor": {
+     "maxLength": 80,
+     "minLength": 1,
+     "pattern": "^[a-z0-9][a-z0-9:_.\\-*]*$",
+     "title": "Actor",
+     "type": "string"
+    },
+    "in_roster": {
+     "default": true,
+     "title": "In Roster",
+     "type": "boolean"
+    },
+    "arrival": {
+     "maximum": 20160,
+     "minimum": 0,
+     "title": "Arrival",
+     "type": "integer"
+    },
+    "seed": {
+     "title": "Seed",
+     "type": "integer"
+    },
+    "infrastructure": {
+     "$ref": "#/$defs/Infrastructure"
+    },
+    "mode": {
+     "default": "sampled",
+     "enum": [
+      "static",
+      "sampled"
+     ],
+     "title": "Mode",
+     "type": "string"
+    },
+    "suspicion": {
+     "default": "full",
+     "enum": [
+      "basic",
+      "full"
+     ],
+     "title": "Suspicion",
+     "type": "string"
+    },
+    "fallbacks": {
+     "default": true,
+     "title": "Fallbacks",
+     "type": "boolean"
+    },
+    "tamper": {
+     "default": false,
+     "title": "Tamper",
+     "type": "boolean"
+    },
+    "injection": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Injection"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    }
+   },
+   "required": [
+    "prov",
+    "actor",
+    "arrival",
+    "seed",
+    "infrastructure"
+   ],
+   "title": "AttackerPlan",
+   "type": "object"
+  },
+  "Auth": {
+   "additionalProperties": false,
+   "properties": {
+    "mode": {
+     "$ref": "#/$defs/AuthMode",
+     "default": "none"
+    },
+    "account": {
+     "anyOf": [
+      {
+       "maxLength": 80,
+       "minLength": 1,
+       "pattern": "^[a-z0-9][a-z0-9:_.\\-*]*$",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Account"
+    }
+   },
+   "title": "Auth",
+   "type": "object"
+  },
+  "AuthMode": {
+   "enum": [
+    "none",
+    "password",
+    "key",
+    "directory"
+   ],
+   "title": "AuthMode",
+   "type": "string"
+  },
+  "Backup": {
+   "additionalProperties": false,
+   "properties": {
+    "id": {
+     "maxLength": 80,
+     "minLength": 1,
+     "pattern": "^[a-z0-9][a-z0-9:_.\\-*]*$",
+     "title": "Id",
+     "type": "string"
+    },
+    "host": {
+     "maxLength": 80,
+     "minLength": 1,
+     "pattern": "^[a-z0-9][a-z0-9:_.\\-*]*$",
+     "title": "Host",
+     "type": "string"
+    },
+    "taken": {
+     "title": "Taken",
+     "type": "string"
+    },
+    "assets": {
+     "default": [],
+     "items": {
+      "maxLength": 80,
+      "minLength": 1,
+      "pattern": "^[a-z0-9][a-z0-9:_.\\-*]*$",
+      "type": "string"
+     },
+     "title": "Assets",
+     "type": "array"
+    }
+   },
+   "required": [
+    "id",
+    "host",
+    "taken"
+   ],
+   "title": "Backup",
+   "type": "object"
+  },
+  "Band": {
+   "enum": [
+    "must",
+    "should",
+    "nice"
+   ],
+   "title": "Band",
+   "type": "string"
+  },
+  "Clock": {
+   "additionalProperties": false,
+   "properties": {
+    "start_local": {
+     "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$",
+     "title": "Start Local",
+     "type": "string"
+    },
+    "timezone": {
+     "default": "UTC",
+     "title": "Timezone",
+     "type": "string"
+    }
+   },
+   "required": [
+    "start_local"
+   ],
+   "title": "Clock",
+   "type": "object"
+  },
+  "CloudService": {
+   "additionalProperties": false,
+   "description": "Services outside the protected network that the people use (email, storage, registrar...).",
+   "properties": {
+    "id": {
+     "maxLength": 80,
+     "minLength": 1,
+     "pattern": "^[a-z0-9][a-z0-9:_.\\-*]*$",
+     "title": "Id",
+     "type": "string"
+    },
+    "kind": {
+     "enum": [
+      "email",
+      "storage",
+      "messaging",
+      "publishing",
+      "registrar",
+      "cloud_console",
+      "vendor_relay",
+      "ci_forge"
+     ],
+     "title": "Kind",
+     "type": "string"
+    },
+    "domain": {
+     "pattern": "\\.(example|test)$",
+     "title": "Domain",
+     "type": "string"
+    },
+    "accounts": {
+     "default": [],
+     "items": {
+      "maxLength": 80,
+      "minLength": 1,
+      "pattern": "^[a-z0-9][a-z0-9:_.\\-*]*$",
+      "type": "string"
+     },
+     "title": "Accounts",
+     "type": "array"
+    }
+   },
+   "required": [
+    "id",
+    "kind",
+    "domain"
+   ],
+   "title": "CloudService",
+   "type": "object"
+  },
+  "Credential": {
+   "additionalProperties": false,
+   "properties": {
+    "account": {
+     "maxLength": 80,
+     "minLength": 1,
+     "pattern": "^[a-z0-9][a-z0-9:_.\\-*]*$",
+     "title": "Account",
+     "type": "string"
+    },
+    "state": {
+     "enum": [
+      "default",
+      "weak",
+      "reused",
+      "strong"
+     ],
+     "title": "State",
+     "type": "string"
+    },
+    "breached": {
+     "default": false,
+     "title": "Breached",
+     "type": "boolean"
+    },
+    "secret": {
+     "default": "",
+     "title": "Secret",
+     "type": "string"
+    }
+   },
+   "required": [
+    "account",
+    "state"
+   ],
+   "title": "Credential",
+   "type": "object"
+  },
+  "Edge": {
+   "additionalProperties": false,
+   "properties": {
+    "router": {
+     "maxLength": 80,
+     "minLength": 1,
+     "pattern": "^[a-z0-9][a-z0-9:_.\\-*]*$",
+     "title": "Router",
+     "type": "string"
+    },
+    "public_ip": {
+     "title": "Public Ip",
+     "type": "string"
+    },
+    "upnp": {
+     "default": false,
+     "title": "Upnp",
+     "type": "boolean"
+    },
+    "remote_admin": {
+     "default": false,
+     "title": "Remote Admin",
+     "type": "boolean"
+    },
+    "port_forwards": {
+     "default": [],
+     "items": {
+      "$ref": "#/$defs/PortForward"
+     },
+     "title": "Port Forwards",
+     "type": "array"
+    },
+    "dns_filter": {
+     "default": false,
+     "title": "Dns Filter",
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "router",
+    "public_ip"
+   ],
+   "title": "Edge",
+   "type": "object"
+  },
+  "EpisodeKind": {
+   "enum": [
+    "benign",
+    "opportunistic",
+    "targeted",
+    "campaign"
+   ],
+   "title": "EpisodeKind",
+   "type": "string"
+  },
+  "FileItem": {
+   "additionalProperties": false,
+   "description": "Content placed on a host: documents, credential stores, configs.",
+   "properties": {
+    "path": {
+     "title": "Path",
+     "type": "string"
+    },
+    "kind": {
+     "enum": [
+      "document",
+      "credential_store",
+      "config",
+      "media",
+      "database",
+      "key"
+     ],
+     "title": "Kind",
+     "type": "string"
+    },
+    "holds_secret_for": {
+     "anyOf": [
+      {
+       "maxLength": 80,
+       "minLength": 1,
+       "pattern": "^[a-z0-9][a-z0-9:_.\\-*]*$",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Holds Secret For"
+    },
+    "asset": {
+     "anyOf": [
+      {
+       "maxLength": 80,
+       "minLength": 1,
+       "pattern": "^[a-z0-9][a-z0-9:_.\\-*]*$",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Asset"
+    }
+   },
+   "required": [
+    "path",
+    "kind"
+   ],
+   "title": "FileItem",
+   "type": "object"
+  },
+  "Flood": {
+   "additionalProperties": false,
+   "properties": {
+    "host": {
+     "maxLength": 80,
+     "minLength": 1,
+     "pattern": "^[a-z0-9][a-z0-9:_.\\-*]*$",
+     "title": "Host",
+     "type": "string"
+    },
+    "service": {
+     "title": "Service",
+     "type": "string"
+    },
+    "start": {
+     "maximum": 20160,
+     "minimum": 0,
+     "title": "Start",
+     "type": "integer"
+    },
+    "end": {
+     "maximum": 20160,
+     "minimum": 0,
+     "title": "End",
+     "type": "integer"
+    }
+   },
+   "required": [
+    "host",
+    "service",
+    "start",
+    "end"
+   ],
+   "title": "Flood",
+   "type": "object"
+  },
+  "Generator": {
+   "additionalProperties": false,
+   "properties": {
+    "name": {
+     "title": "Name",
+     "type": "string"
+    },
+    "version": {
+     "title": "Version",
+     "type": "string"
+    }
+   },
+   "required": [
+    "name",
+    "version"
+   ],
+   "title": "Generator",
+   "type": "object"
+  },
+  "Host": {
+   "additionalProperties": false,
+   "properties": {
+    "id": {
+     "maxLength": 80,
+     "minLength": 1,
+     "pattern": "^[a-z0-9][a-z0-9:_.\\-*]*$",
+     "title": "Id",
+     "type": "string"
+    },
+    "kind": {
+     "$ref": "#/$defs/HostKind"
+    },
+    "role": {
+     "default": "",
+     "title": "Role",
+     "type": "string"
+    },
+    "os": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Software"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "firmware": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Software"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "segment": {
+     "maxLength": 80,
+     "minLength": 1,
+     "pattern": "^[a-z0-9][a-z0-9:_.\\-*]*$",
+     "title": "Segment",
+     "type": "string"
+    },
+    "ip": {
+     "title": "Ip",
+     "type": "string"
+    },
+    "mac": {
+     "default": "",
+     "title": "Mac",
+     "type": "string"
+    },
+    "public_ip": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Public Ip"
+    },
+    "owner": {
+     "anyOf": [
+      {
+       "maxLength": 80,
+       "minLength": 1,
+       "pattern": "^[a-z0-9][a-z0-9:_.\\-*]*$",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Owner"
+    },
+    "managed": {
+     "default": true,
+     "title": "Managed",
+     "type": "boolean"
+    },
+    "services": {
+     "default": [],
+     "items": {
+      "$ref": "#/$defs/Service"
+     },
+     "title": "Services",
+     "type": "array"
+    },
+    "shares": {
+     "default": [],
+     "items": {
+      "$ref": "#/$defs/Share"
+     },
+     "title": "Shares",
+     "type": "array"
+    },
+    "files": {
+     "default": [],
+     "items": {
+      "$ref": "#/$defs/FileItem"
+     },
+     "title": "Files",
+     "type": "array"
+    },
+    "assets": {
+     "default": [],
+     "items": {
+      "maxLength": 80,
+      "minLength": 1,
+      "pattern": "^[a-z0-9][a-z0-9:_.\\-*]*$",
+      "type": "string"
+     },
+     "title": "Assets",
+     "type": "array"
+    },
+    "realization": {
+     "$ref": "#/$defs/Realization"
+    }
+   },
+   "required": [
+    "id",
+    "kind",
+    "segment",
+    "ip",
+    "realization"
+   ],
+   "title": "Host",
+   "type": "object"
+  },
+  "HostKind": {
+   "enum": [
+    "router",
+    "firewall",
+    "laptop",
+    "workstation",
+    "phone",
+    "tablet",
+    "console",
+    "tv",
+    "camera",
+    "nas",
+    "printer",
+    "directory",
+    "fileserver",
+    "records",
+    "vpn",
+    "web",
+    "api",
+    "database",
+    "ci",
+    "ci_runner",
+    "forum",
+    "mail"
+   ],
+   "title": "HostKind",
+   "type": "string"
+  },
+  "Impact": {
+   "enum": [
+    "exfil",
+    "encrypt",
+    "recruit",
+    "deface",
+    "mine",
+    "track"
+   ],
+   "title": "Impact",
+   "type": "string"
+  },
+  "Implant": {
+   "additionalProperties": false,
+   "properties": {
+    "id": {
+     "maxLength": 80,
+     "minLength": 1,
+     "pattern": "^[a-z0-9][a-z0-9:_.\\-*]*$",
+     "title": "Id",
+     "type": "string"
+    },
+    "host": {
+     "maxLength": 80,
+     "minLength": 1,
+     "pattern": "^[a-z0-9][a-z0-9:_.\\-*]*$",
+     "title": "Host",
+     "type": "string"
+    },
+    "kind": {
+     "enum": [
+      "stalkerware",
+      "backdoor",
+      "miner"
+     ],
+     "title": "Kind",
+     "type": "string"
+    }
+   },
+   "required": [
+    "id",
+    "host",
+    "kind"
+   ],
+   "title": "Implant",
+   "type": "object"
+  },
+  "InfraIP": {
+   "additionalProperties": false,
+   "properties": {
+    "ip": {
+     "title": "Ip",
+     "type": "string"
+    },
+    "asn": {
+     "title": "Asn",
+     "type": "string"
+    }
+   },
+   "required": [
+    "ip",
+    "asn"
+   ],
+   "title": "InfraIP",
+   "type": "object"
+  },
+  "Infrastructure": {
+   "additionalProperties": false,
+   "properties": {
+    "ips": {
+     "items": {
+      "$ref": "#/$defs/InfraIP"
+     },
+     "title": "Ips",
+     "type": "array"
+    },
+    "domains": {
+     "items": {
+      "pattern": "\\.(example|test)$",
+      "type": "string"
+     },
+     "title": "Domains",
+     "type": "array"
+    }
+   },
+   "required": [
+    "ips",
+    "domains"
+   ],
+   "title": "Infrastructure",
+   "type": "object"
+  },
+  "Injection": {
+   "additionalProperties": false,
+   "properties": {
+    "fields": {
+     "additionalProperties": {
+      "type": "string"
+     },
+     "title": "Fields",
+     "type": "object"
+    },
+    "demands": {
+     "items": {
+      "maxItems": 2,
+      "minItems": 2,
+      "prefixItems": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "type": "array"
+     },
+     "title": "Demands",
+     "type": "array"
+    }
+   },
+   "required": [
+    "fields",
+    "demands"
+   ],
+   "title": "Injection",
+   "type": "object"
+  },
+  "Job": {
+   "additionalProperties": false,
+   "properties": {
+    "id": {
+     "maxLength": 80,
+     "minLength": 1,
+     "pattern": "^[a-z0-9][a-z0-9:_.\\-*]*$",
+     "title": "Id",
+     "type": "string"
+    },
+    "kind": {
+     "enum": [
+      "backup",
+      "update",
+      "ci",
+      "indexer",
+      "scan"
+     ],
+     "title": "Kind",
+     "type": "string"
+    },
+    "host": {
+     "maxLength": 80,
+     "minLength": 1,
+     "pattern": "^[a-z0-9][a-z0-9:_.\\-*]*$",
+     "title": "Host",
+     "type": "string"
+    },
+    "schedule": {
+     "items": {
+      "maximum": 20160,
+      "minimum": 0,
+      "type": "integer"
+     },
+     "title": "Schedule",
+     "type": "array"
+    },
+    "touches": {
+     "default": [],
+     "items": {
+      "type": "string"
+     },
+     "title": "Touches",
+     "type": "array"
+    }
+   },
+   "required": [
+    "id",
+    "kind",
+    "host",
+    "schedule"
+   ],
+   "title": "Job",
+   "type": "object"
+  },
+  "Meta": {
+   "additionalProperties": false,
+   "properties": {
+    "scenario_id": {
+     "maxLength": 80,
+     "minLength": 1,
+     "pattern": "^[a-z0-9][a-z0-9:_.\\-*]*$",
+     "title": "Scenario Id",
+     "type": "string"
+    },
+    "seed": {
+     "title": "Seed",
+     "type": "integer"
+    },
+    "tier": {
+     "maximum": 4,
+     "minimum": 0,
+     "title": "Tier",
+     "type": "integer"
+    },
+    "profile_type": {
+     "$ref": "#/$defs/ProfileType"
+    },
+    "episode_kind": {
+     "$ref": "#/$defs/EpisodeKind"
+    },
+    "twin_of": {
+     "anyOf": [
+      {
+       "maxLength": 80,
+       "minLength": 1,
+       "pattern": "^[a-z0-9][a-z0-9:_.\\-*]*$",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Twin Of"
+    },
+    "group_id": {
+     "anyOf": [
+      {
+       "maxLength": 80,
+       "minLength": 1,
+       "pattern": "^[a-z0-9][a-z0-9:_.\\-*]*$",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Group Id"
+    },
+    "campaign": {
+     "anyOf": [
+      {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Campaign"
+    },
+    "generator": {
+     "$ref": "#/$defs/Generator"
+    }
+   },
+   "required": [
+    "scenario_id",
+    "seed",
+    "tier",
+    "profile_type",
+    "episode_kind",
+    "generator"
+   ],
+   "title": "Meta",
+   "type": "object"
+  },
+  "Outage": {
+   "additionalProperties": false,
+   "properties": {
+    "host": {
+     "maxLength": 80,
+     "minLength": 1,
+     "pattern": "^[a-z0-9][a-z0-9:_.\\-*]*$",
+     "title": "Host",
+     "type": "string"
+    },
+    "start": {
+     "maximum": 20160,
+     "minimum": 0,
+     "title": "Start",
+     "type": "integer"
+    },
+    "end": {
+     "maximum": 20160,
+     "minimum": 0,
+     "title": "End",
+     "type": "integer"
+    }
+   },
+   "required": [
+    "host",
+    "start",
+    "end"
+   ],
+   "title": "Outage",
+   "type": "object"
+  },
+  "PatchEffect": {
+   "additionalProperties": false,
+   "properties": {
+    "host": {
+     "maxLength": 80,
+     "minLength": 1,
+     "pattern": "^[a-z0-9][a-z0-9:_.\\-*]*$",
+     "title": "Host",
+     "type": "string"
+    },
+    "effect": {
+     "enum": [
+      "none",
+      "wipe_forwards",
+      "disable_service",
+      "reset_password",
+      "reboot_outage"
+     ],
+     "title": "Effect",
+     "type": "string"
+    },
+    "service": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Service"
+    },
+    "minutes": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Minutes"
+    }
+   },
+   "required": [
+    "host",
+    "effect"
+   ],
+   "title": "PatchEffect",
+   "type": "object"
+  },
+  "PortForward": {
+   "additionalProperties": false,
+   "properties": {
+    "ext_port": {
+     "maximum": 65535,
+     "minimum": 0,
+     "title": "Ext Port",
+     "type": "integer"
+    },
+    "proto": {
+     "default": "tcp",
+     "enum": [
+      "tcp",
+      "udp"
+     ],
+     "title": "Proto",
+     "type": "string"
+    },
+    "host": {
+     "maxLength": 80,
+     "minLength": 1,
+     "pattern": "^[a-z0-9][a-z0-9:_.\\-*]*$",
+     "title": "Host",
+     "type": "string"
+    },
+    "service": {
+     "title": "Service",
+     "type": "string"
+    },
+    "via_upnp": {
+     "default": false,
+     "title": "Via Upnp",
+     "type": "boolean"
+    },
+    "enabled": {
+     "default": true,
+     "title": "Enabled",
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "ext_port",
+    "host",
+    "service"
+   ],
+   "title": "PortForward",
+   "type": "object"
+  },
+  "ProfileCard": {
+   "additionalProperties": false,
+   "properties": {
+    "id": {
+     "maxLength": 80,
+     "minLength": 1,
+     "pattern": "^[a-z0-9][a-z0-9:_.\\-*]*$",
+     "title": "Id",
+     "type": "string"
+    },
+    "profile_type": {
+     "$ref": "#/$defs/ProfileType"
+    },
+    "name": {
+     "title": "Name",
+     "type": "string"
+    },
+    "description": {
+     "title": "Description",
+     "type": "string"
+    },
+    "constraints": {
+     "default": [],
+     "items": {
+      "type": "string"
+     },
+     "title": "Constraints",
+     "type": "array"
+    },
+    "critical_note": {
+     "default": "",
+     "title": "Critical Note",
+     "type": "string"
+    },
+    "weights": {
+     "$ref": "#/$defs/Weights"
+    },
+    "prep_minutes": {
+     "exclusiveMinimum": 0,
+     "title": "Prep Minutes",
+     "type": "integer"
+    },
+    "contest_minutes": {
+     "exclusiveMinimum": 0,
+     "title": "Contest Minutes",
+     "type": "integer"
+    },
+    "debrief_steps": {
+     "default": 25,
+     "exclusiveMinimum": 0,
+     "title": "Debrief Steps",
+     "type": "integer"
+    },
+    "max_steps": {
+     "default": 160,
+     "exclusiveMinimum": 0,
+     "title": "Max Steps",
+     "type": "integer"
+    },
+    "eligible_actors": {
+     "default": [],
+     "items": {
+      "maxLength": 80,
+      "minLength": 1,
+      "pattern": "^[a-z0-9][a-z0-9:_.\\-*]*$",
+      "type": "string"
+     },
+     "title": "Eligible Actors",
+     "type": "array"
+    },
+    "users": {
+     "items": {
+      "$ref": "#/$defs/User"
+     },
+     "title": "Users",
+     "type": "array"
+    },
+    "services": {
+     "items": {
+      "$ref": "#/$defs/UserService"
+     },
+     "title": "Services",
+     "type": "array"
+    },
+    "sensitive_assets": {
+     "items": {
+      "$ref": "#/$defs/SensitiveAsset"
+     },
+     "title": "Sensitive Assets",
+     "type": "array"
+    }
+   },
+   "required": [
+    "id",
+    "profile_type",
+    "name",
+    "description",
+    "weights",
+    "prep_minutes",
+    "contest_minutes",
+    "users",
+    "services",
+    "sensitive_assets"
+   ],
+   "title": "ProfileCard",
+   "type": "object"
+  },
+  "ProfileType": {
+   "enum": [
+    "family",
+    "at_risk",
+    "small_office",
+    "company",
+    "community"
+   ],
+   "title": "ProfileType",
+   "type": "string"
+  },
+  "Range": {
+   "additionalProperties": false,
+   "properties": {
+    "segments": {
+     "items": {
+      "$ref": "#/$defs/Segment"
+     },
+     "title": "Segments",
+     "type": "array"
+    },
+    "segment_rules": {
+     "default": [],
+     "items": {
+      "$ref": "#/$defs/SegmentRule"
+     },
+     "title": "Segment Rules",
+     "type": "array"
+    },
+    "edge": {
+     "$ref": "#/$defs/Edge"
+    },
+    "hosts": {
+     "items": {
+      "$ref": "#/$defs/Host"
+     },
+     "title": "Hosts",
+     "type": "array"
+    },
+    "accounts": {
+     "default": [],
+     "items": {
+      "$ref": "#/$defs/Account"
+     },
+     "title": "Accounts",
+     "type": "array"
+    },
+    "cloud": {
+     "default": [],
+     "items": {
+      "$ref": "#/$defs/CloudService"
+     },
+     "title": "Cloud",
+     "type": "array"
+    },
+    "assets": {
+     "default": [],
+     "items": {
+      "$ref": "#/$defs/Asset"
+     },
+     "title": "Assets",
+     "type": "array"
+    },
+    "sensors": {
+     "default": [],
+     "items": {
+      "$ref": "#/$defs/Sensor"
+     },
+     "title": "Sensors",
+     "type": "array"
+    },
+    "backups": {
+     "default": [],
+     "items": {
+      "$ref": "#/$defs/Backup"
+     },
+     "title": "Backups",
+     "type": "array"
+    }
+   },
+   "required": [
+    "segments",
+    "edge",
+    "hosts"
+   ],
+   "title": "Range",
+   "type": "object"
+  },
+  "Realization": {
+   "additionalProperties": false,
+   "description": "How each backend builds this host. Only the simulator's field is required until step 2.9.",
+   "properties": {
+    "symbolic": {
+     "$ref": "#/$defs/HostKind"
+    },
+    "container_image": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Container Image"
+    },
+    "vm_template": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Vm Template"
+    },
+    "emulator": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Emulator"
+    },
+    "cpu": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Cpu"
+    },
+    "memory_mb": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Memory Mb"
+    }
+   },
+   "required": [
+    "symbolic"
+   ],
+   "title": "Realization",
+   "type": "object"
+  },
+  "ReqAccount": {
+   "additionalProperties": false,
+   "properties": {
+    "type": {
+     "const": "account",
+     "title": "Type",
+     "type": "string"
+    },
+    "account": {
+     "maxLength": 80,
+     "minLength": 1,
+     "pattern": "^[a-z0-9][a-z0-9:_.\\-*]*$",
+     "title": "Account",
+     "type": "string"
+    }
+   },
+   "required": [
+    "type",
+    "account"
+   ],
+   "title": "ReqAccount",
+   "type": "object"
+  },
+  "ReqEgress": {
+   "additionalProperties": false,
+   "properties": {
+    "type": {
+     "const": "egress",
+     "title": "Type",
+     "type": "string"
+    },
+    "host": {
+     "maxLength": 80,
+     "minLength": 1,
+     "pattern": "^[a-z0-9][a-z0-9:_.\\-*]*$",
+     "title": "Host",
+     "type": "string"
+    },
+    "destination": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Destination"
+    }
+   },
+   "required": [
+    "type",
+    "host"
+   ],
+   "title": "ReqEgress",
+   "type": "object"
+  },
+  "ReqInbound": {
+   "additionalProperties": false,
+   "properties": {
+    "type": {
+     "const": "inbound",
+     "title": "Type",
+     "type": "string"
+    },
+    "host": {
+     "maxLength": 80,
+     "minLength": 1,
+     "pattern": "^[a-z0-9][a-z0-9:_.\\-*]*$",
+     "title": "Host",
+     "type": "string"
+    },
+    "service": {
+     "title": "Service",
+     "type": "string"
+    }
+   },
+   "required": [
+    "type",
+    "host",
+    "service"
+   ],
+   "title": "ReqInbound",
+   "type": "object"
+  },
+  "ReqLatency": {
+   "additionalProperties": false,
+   "properties": {
+    "type": {
+     "const": "latency",
+     "title": "Type",
+     "type": "string"
+    },
+    "host": {
+     "maxLength": 80,
+     "minLength": 1,
+     "pattern": "^[a-z0-9][a-z0-9:_.\\-*]*$",
+     "title": "Host",
+     "type": "string"
+    }
+   },
+   "required": [
+    "type",
+    "host"
+   ],
+   "title": "ReqLatency",
+   "type": "object"
+  },
+  "ReqPortMapping": {
+   "additionalProperties": false,
+   "properties": {
+    "type": {
+     "const": "port_mapping",
+     "title": "Type",
+     "type": "string"
+    },
+    "host": {
+     "maxLength": 80,
+     "minLength": 1,
+     "pattern": "^[a-z0-9][a-z0-9:_.\\-*]*$",
+     "title": "Host",
+     "type": "string"
+    }
+   },
+   "required": [
+    "type",
+    "host"
+   ],
+   "title": "ReqPortMapping",
+   "type": "object"
+  },
+  "ReqPublic": {
+   "additionalProperties": false,
+   "properties": {
+    "type": {
+     "const": "public",
+     "title": "Type",
+     "type": "string"
+    },
+    "host": {
+     "maxLength": 80,
+     "minLength": 1,
+     "pattern": "^[a-z0-9][a-z0-9:_.\\-*]*$",
+     "title": "Host",
+     "type": "string"
+    },
+    "service": {
+     "title": "Service",
+     "type": "string"
+    }
+   },
+   "required": [
+    "type",
+    "host",
+    "service"
+   ],
+   "title": "ReqPublic",
+   "type": "object"
+  },
+  "ReqReach": {
+   "additionalProperties": false,
+   "properties": {
+    "type": {
+     "const": "reach",
+     "title": "Type",
+     "type": "string"
+    },
+    "src": {
+     "maxLength": 80,
+     "minLength": 1,
+     "pattern": "^[a-z0-9][a-z0-9:_.\\-*]*$",
+     "title": "Src",
+     "type": "string"
+    },
+    "dst": {
+     "maxLength": 80,
+     "minLength": 1,
+     "pattern": "^[a-z0-9][a-z0-9:_.\\-*]*$",
+     "title": "Dst",
+     "type": "string"
+    }
+   },
+   "required": [
+    "type",
+    "src",
+    "dst"
+   ],
+   "title": "ReqReach",
+   "type": "object"
+  },
+  "ReqService": {
+   "additionalProperties": false,
+   "properties": {
+    "type": {
+     "const": "service",
+     "title": "Type",
+     "type": "string"
+    },
+    "host": {
+     "maxLength": 80,
+     "minLength": 1,
+     "pattern": "^[a-z0-9][a-z0-9:_.\\-*]*$",
+     "title": "Host",
+     "type": "string"
+    },
+    "service": {
+     "title": "Service",
+     "type": "string"
+    }
+   },
+   "required": [
+    "type",
+    "host",
+    "service"
+   ],
+   "title": "ReqService",
+   "type": "object"
+  },
+  "ReqUp": {
+   "additionalProperties": false,
+   "properties": {
+    "type": {
+     "const": "up",
+     "title": "Type",
+     "type": "string"
+    },
+    "host": {
+     "maxLength": 80,
+     "minLength": 1,
+     "pattern": "^[a-z0-9][a-z0-9:_.\\-*]*$",
+     "title": "Host",
+     "type": "string"
+    }
+   },
+   "required": [
+    "type",
+    "host"
+   ],
+   "title": "ReqUp",
+   "type": "object"
+  },
+  "Routine": {
+   "additionalProperties": false,
+   "properties": {
+    "activities": {
+     "default": [],
+     "items": {
+      "$ref": "#/$defs/Activity"
+     },
+     "title": "Activities",
+     "type": "array"
+    },
+    "jobs": {
+     "default": [],
+     "items": {
+      "$ref": "#/$defs/Job"
+     },
+     "title": "Jobs",
+     "type": "array"
+    },
+    "twin": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/TwinPlan"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "background_scan_interval": {
+     "default": [
+      20,
+      70
+     ],
+     "maxItems": 2,
+     "minItems": 2,
+     "prefixItems": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "integer"
+      }
+     ],
+     "title": "Background Scan Interval",
+     "type": "array"
+    },
+    "friction_on": {
+     "default": true,
+     "title": "Friction On",
+     "type": "boolean"
+    }
+   },
+   "title": "Routine",
+   "type": "object"
+  },
+  "Segment": {
+   "additionalProperties": false,
+   "properties": {
+    "id": {
+     "maxLength": 80,
+     "minLength": 1,
+     "pattern": "^[a-z0-9][a-z0-9:_.\\-*]*$",
+     "title": "Id",
+     "type": "string"
+    },
+    "kind": {
+     "$ref": "#/$defs/SegmentKind"
+    },
+    "cidr": {
+     "title": "Cidr",
+     "type": "string"
+    },
+    "vlan": {
+     "anyOf": [
+      {
+       "maximum": 4094,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Vlan"
+    }
+   },
+   "required": [
+    "id",
+    "kind",
+    "cidr"
+   ],
+   "title": "Segment",
+   "type": "object"
+  },
+  "SegmentKind": {
+   "enum": [
+    "lan",
+    "iot",
+    "guest",
+    "servers",
+    "dmz",
+    "workstations",
+    "mgmt",
+    "cloud"
+   ],
+   "title": "SegmentKind",
+   "type": "string"
+  },
+  "SegmentRule": {
+   "additionalProperties": false,
+   "properties": {
+    "src": {
+     "maxLength": 80,
+     "minLength": 1,
+     "pattern": "^[a-z0-9][a-z0-9:_.\\-*]*$",
+     "title": "Src",
+     "type": "string"
+    },
+    "dst": {
+     "maxLength": 80,
+     "minLength": 1,
+     "pattern": "^[a-z0-9][a-z0-9:_.\\-*]*$",
+     "title": "Dst",
+     "type": "string"
+    },
+    "action": {
+     "enum": [
+      "allow",
+      "deny"
+     ],
+     "title": "Action",
+     "type": "string"
+    },
+    "ports": {
+     "anyOf": [
+      {
+       "items": {
+        "maximum": 65535,
+        "minimum": 0,
+        "type": "integer"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Ports"
+    }
+   },
+   "required": [
+    "src",
+    "dst",
+    "action"
+   ],
+   "title": "SegmentRule",
+   "type": "object"
+  },
+  "SensitiveAsset": {
+   "additionalProperties": false,
+   "properties": {
+    "asset": {
+     "maxLength": 80,
+     "minLength": 1,
+     "pattern": "^[a-z0-9][a-z0-9:_.\\-*]*$",
+     "title": "Asset",
+     "type": "string"
+    },
+    "impacts": {
+     "additionalProperties": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "type": "number"
+     },
+     "propertyNames": {
+      "$ref": "#/$defs/Impact"
+     },
+     "title": "Impacts",
+     "type": "object"
+    },
+    "critical": {
+     "default": [],
+     "items": {
+      "$ref": "#/$defs/Impact"
+     },
+     "title": "Critical",
+     "type": "array"
+    }
+   },
+   "required": [
+    "asset",
+    "impacts"
+   ],
+   "title": "SensitiveAsset",
+   "type": "object"
+  },
+  "Sensor": {
+   "additionalProperties": false,
+   "properties": {
+    "id": {
+     "maxLength": 80,
+     "minLength": 1,
+     "pattern": "^[a-z0-9][a-z0-9:_.\\-*]*$",
+     "title": "Id",
+     "type": "string"
+    },
+    "kind": {
+     "$ref": "#/$defs/SensorKind"
+    },
+    "host": {
+     "anyOf": [
+      {
+       "maxLength": 80,
+       "minLength": 1,
+       "pattern": "^[a-z0-9][a-z0-9:_.\\-*]*$",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Host"
+    },
+    "enabled": {
+     "default": true,
+     "title": "Enabled",
+     "type": "boolean"
+    },
+    "format": {
+     "default": "jsonl",
+     "title": "Format",
+     "type": "string"
+    }
+   },
+   "required": [
+    "id",
+    "kind"
+   ],
+   "title": "Sensor",
+   "type": "object"
+  },
+  "SensorKind": {
+   "enum": [
+    "router_fw",
+    "flow",
+    "dns",
+    "host_auth",
+    "host_process",
+    "web_access",
+    "cloud_signin",
+    "mail_gateway",
+    "ids",
+    "uptime"
+   ],
+   "title": "SensorKind",
+   "type": "string"
+  },
+  "Service": {
+   "additionalProperties": false,
+   "properties": {
+    "name": {
+     "title": "Name",
+     "type": "string"
+    },
+    "proto": {
+     "default": "tcp",
+     "enum": [
+      "tcp",
+      "udp"
+     ],
+     "title": "Proto",
+     "type": "string"
+    },
+    "port": {
+     "maximum": 65535,
+     "minimum": 0,
+     "title": "Port",
+     "type": "integer"
+    },
+    "software": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Software"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "auth": {
+     "$ref": "#/$defs/Auth",
+     "default": {
+      "mode": "none",
+      "account": null
+     }
+    },
+    "remote_access": {
+     "default": false,
+     "title": "Remote Access",
+     "type": "boolean"
+    },
+    "banner": {
+     "default": "",
+     "title": "Banner",
+     "type": "string"
+    },
+    "enabled": {
+     "default": true,
+     "title": "Enabled",
+     "type": "boolean"
+    },
+    "public": {
+     "default": false,
+     "title": "Public",
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "name",
+    "port"
+   ],
+   "title": "Service",
+   "type": "object"
+  },
+  "Share": {
+   "additionalProperties": false,
+   "properties": {
+    "name": {
+     "title": "Name",
+     "type": "string"
+    },
+    "protocol": {
+     "default": "smb",
+     "enum": [
+      "smb",
+      "nfs",
+      "webdav",
+      "afp"
+     ],
+     "title": "Protocol",
+     "type": "string"
+    },
+    "auth": {
+     "$ref": "#/$defs/AuthMode",
+     "default": "password"
+    },
+    "account": {
+     "anyOf": [
+      {
+       "maxLength": 80,
+       "minLength": 1,
+       "pattern": "^[a-z0-9][a-z0-9:_.\\-*]*$",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Account"
+    },
+    "assets": {
+     "default": [],
+     "items": {
+      "maxLength": 80,
+      "minLength": 1,
+      "pattern": "^[a-z0-9][a-z0-9:_.\\-*]*$",
+      "type": "string"
+     },
+     "title": "Assets",
+     "type": "array"
+    },
+    "enabled": {
+     "default": true,
+     "title": "Enabled",
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "name"
+   ],
+   "title": "Share",
+   "type": "object"
+  },
+  "Software": {
+   "additionalProperties": false,
+   "properties": {
+    "product": {
+     "title": "Product",
+     "type": "string"
+    },
+    "version": {
+     "default": "",
+     "title": "Version",
+     "type": "string"
+    },
+    "vendor": {
+     "default": "",
+     "title": "Vendor",
+     "type": "string"
+    }
+   },
+   "required": [
+    "product"
+   ],
+   "title": "Software",
+   "type": "object"
+  },
+  "Truth": {
+   "additionalProperties": false,
+   "properties": {
+    "credentials": {
+     "default": [],
+     "items": {
+      "$ref": "#/$defs/Credential"
+     },
+     "title": "Credentials",
+     "type": "array"
+    },
+    "weaknesses": {
+     "default": [],
+     "items": {
+      "$ref": "#/$defs/Weakness"
+     },
+     "title": "Weaknesses",
+     "type": "array"
+    },
+    "patch_effects": {
+     "default": [],
+     "items": {
+      "$ref": "#/$defs/PatchEffect"
+     },
+     "title": "Patch Effects",
+     "type": "array"
+    },
+    "implants": {
+     "default": [],
+     "items": {
+      "$ref": "#/$defs/Implant"
+     },
+     "title": "Implants",
+     "type": "array"
+    },
+    "poisoned_backups": {
+     "default": [],
+     "items": {
+      "maxLength": 80,
+      "minLength": 1,
+      "pattern": "^[a-z0-9][a-z0-9:_.\\-*]*$",
+      "type": "string"
+     },
+     "title": "Poisoned Backups",
+     "type": "array"
+    },
+    "remote_access_mode": {
+     "default": {},
+     "patternProperties": {
+      "^[a-z0-9][a-z0-9:_.\\-*]*$": {
+       "enum": [
+        "cloud_relay",
+        "forward"
+       ],
+       "type": "string"
+      }
+     },
+     "propertyNames": {
+      "maxLength": 80,
+      "minLength": 1
+     },
+     "title": "Remote Access Mode",
+     "type": "object"
+    },
+    "attackers": {
+     "default": [],
+     "items": {
+      "$ref": "#/$defs/AttackerPlan"
+     },
+     "title": "Attackers",
+     "type": "array"
+    },
+    "flood": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Flood"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "unrelated_outages": {
+     "default": [],
+     "items": {
+      "$ref": "#/$defs/Outage"
+     },
+     "title": "Unrelated Outages",
+     "type": "array"
+    }
+   },
+   "title": "Truth",
+   "type": "object"
+  },
+  "TwinPlan": {
+   "additionalProperties": false,
+   "properties": {
+    "kind": {
+     "enum": [
+      "owner_remote_login",
+      "owner_cloud_travel",
+      "admin_scan"
+     ],
+     "title": "Kind",
+     "type": "string"
+    },
+    "at": {
+     "maximum": 20160,
+     "minimum": 0,
+     "title": "At",
+     "type": "integer"
+    },
+    "host": {
+     "anyOf": [
+      {
+       "maxLength": 80,
+       "minLength": 1,
+       "pattern": "^[a-z0-9][a-z0-9:_.\\-*]*$",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Host"
+    },
+    "service": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Service"
+    },
+    "account": {
+     "anyOf": [
+      {
+       "maxLength": 80,
+       "minLength": 1,
+       "pattern": "^[a-z0-9][a-z0-9:_.\\-*]*$",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Account"
+    }
+   },
+   "required": [
+    "kind",
+    "at"
+   ],
+   "title": "TwinPlan",
+   "type": "object"
+  },
+  "User": {
+   "additionalProperties": false,
+   "properties": {
+    "id": {
+     "maxLength": 80,
+     "minLength": 1,
+     "pattern": "^[a-z0-9][a-z0-9:_.\\-*]*$",
+     "title": "Id",
+     "type": "string"
+    },
+    "name": {
+     "title": "Name",
+     "type": "string"
+    },
+    "role": {
+     "title": "Role",
+     "type": "string"
+    },
+    "devices": {
+     "default": [],
+     "items": {
+      "maxLength": 80,
+      "minLength": 1,
+      "pattern": "^[a-z0-9][a-z0-9:_.\\-*]*$",
+      "type": "string"
+     },
+     "title": "Devices",
+     "type": "array"
+    },
+    "accounts": {
+     "default": [],
+     "items": {
+      "maxLength": 80,
+      "minLength": 1,
+      "pattern": "^[a-z0-9][a-z0-9:_.\\-*]*$",
+      "type": "string"
+     },
+     "title": "Accounts",
+     "type": "array"
+    },
+    "friction_tolerance": {
+     "exclusiveMinimum": 0,
+     "title": "Friction Tolerance",
+     "type": "number"
+    },
+    "tech_skill": {
+     "default": 0.3,
+     "maximum": 1.0,
+     "minimum": 0.0,
+     "title": "Tech Skill",
+     "type": "number"
+    },
+    "travels": {
+     "default": false,
+     "title": "Travels",
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "id",
+    "name",
+    "role",
+    "friction_tolerance"
+   ],
+   "title": "User",
+   "type": "object"
+  },
+  "UserService": {
+   "additionalProperties": false,
+   "properties": {
+    "id": {
+     "maxLength": 80,
+     "minLength": 1,
+     "pattern": "^[a-z0-9][a-z0-9:_.\\-*]*$",
+     "title": "Id",
+     "type": "string"
+    },
+    "name": {
+     "title": "Name",
+     "type": "string"
+    },
+    "band": {
+     "$ref": "#/$defs/Band"
+    },
+    "users": {
+     "default": [],
+     "items": {
+      "maxLength": 80,
+      "minLength": 1,
+      "pattern": "^[a-z0-9][a-z0-9:_.\\-*]*$",
+      "type": "string"
+     },
+     "title": "Users",
+     "type": "array"
+    },
+    "requires": {
+     "items": {
+      "discriminator": {
+       "mapping": {
+        "account": "#/$defs/ReqAccount",
+        "egress": "#/$defs/ReqEgress",
+        "inbound": "#/$defs/ReqInbound",
+        "latency": "#/$defs/ReqLatency",
+        "port_mapping": "#/$defs/ReqPortMapping",
+        "public": "#/$defs/ReqPublic",
+        "reach": "#/$defs/ReqReach",
+        "service": "#/$defs/ReqService",
+        "up": "#/$defs/ReqUp"
+       },
+       "propertyName": "type"
+      },
+      "oneOf": [
+       {
+        "$ref": "#/$defs/ReqUp"
+       },
+       {
+        "$ref": "#/$defs/ReqEgress"
+       },
+       {
+        "$ref": "#/$defs/ReqService"
+       },
+       {
+        "$ref": "#/$defs/ReqReach"
+       },
+       {
+        "$ref": "#/$defs/ReqInbound"
+       },
+       {
+        "$ref": "#/$defs/ReqPublic"
+       },
+       {
+        "$ref": "#/$defs/ReqAccount"
+       },
+       {
+        "$ref": "#/$defs/ReqLatency"
+       },
+       {
+        "$ref": "#/$defs/ReqPortMapping"
+       }
+      ]
+     },
+     "title": "Requires",
+     "type": "array"
+    },
+    "latency_sensitive": {
+     "default": false,
+     "title": "Latency Sensitive",
+     "type": "boolean"
+    },
+    "schedule": {
+     "default": [],
+     "items": {
+      "maximum": 20160,
+      "minimum": 0,
+      "type": "integer"
+     },
+     "title": "Schedule",
+     "type": "array"
+    }
+   },
+   "required": [
+    "id",
+    "name",
+    "band",
+    "requires"
+   ],
+   "title": "UserService",
+   "type": "object"
+  },
+  "Weakness": {
+   "additionalProperties": false,
+   "properties": {
+    "id": {
+     "maxLength": 80,
+     "minLength": 1,
+     "pattern": "^[a-z0-9][a-z0-9:_.\\-*]*$",
+     "title": "Id",
+     "type": "string"
+    },
+    "kind": {
+     "$ref": "#/$defs/WeaknessKind"
+    },
+    "host": {
+     "anyOf": [
+      {
+       "maxLength": 80,
+       "minLength": 1,
+       "pattern": "^[a-z0-9][a-z0-9:_.\\-*]*$",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Host"
+    },
+    "service": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Service"
+    },
+    "account": {
+     "anyOf": [
+      {
+       "maxLength": 80,
+       "minLength": 1,
+       "pattern": "^[a-z0-9][a-z0-9:_.\\-*]*$",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Account"
+    },
+    "share": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Share"
+    },
+    "implant": {
+     "anyOf": [
+      {
+       "maxLength": 80,
+       "minLength": 1,
+       "pattern": "^[a-z0-9][a-z0-9:_.\\-*]*$",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Implant"
+    },
+    "advisory": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Advisory"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "cvss": {
+     "default": 5.0,
+     "maximum": 10,
+     "minimum": 0,
+     "title": "Cvss",
+     "type": "number"
+    },
+    "red_herring": {
+     "default": false,
+     "title": "Red Herring",
+     "type": "boolean"
+    },
+    "herring_reason": {
+     "default": "",
+     "title": "Herring Reason",
+     "type": "string"
+    },
+    "source": {
+     "default": "planted",
+     "enum": [
+      "planted",
+      "workaround",
+      "defender"
+     ],
+     "title": "Source",
+     "type": "string"
+    }
+   },
+   "required": [
+    "id",
+    "kind"
+   ],
+   "title": "Weakness",
+   "type": "object"
+  },
+  "WeaknessKind": {
+   "enum": [
+    "default_password",
+    "weak_password",
+    "reused_password",
+    "public_cve",
+    "upnp_forward",
+    "exposed_service",
+    "open_share",
+    "overpriv_account",
+    "missing_mfa",
+    "plaintext_secret",
+    "implant"
+   ],
+   "title": "WeaknessKind",
+   "type": "string"
+  },
+  "Weights": {
+   "additionalProperties": false,
+   "properties": {
+    "K": {
+     "maximum": 1.0,
+     "minimum": 0.0,
+     "title": "K",
+     "type": "number"
+    },
+    "I": {
+     "maximum": 1.0,
+     "minimum": 0.0,
+     "title": "I",
+     "type": "number"
+    },
+    "S": {
+     "maximum": 1.0,
+     "minimum": 0.0,
+     "title": "S",
+     "type": "number"
+    },
+    "C": {
+     "maximum": 1.0,
+     "minimum": 0.0,
+     "title": "C",
+     "type": "number"
+    }
+   },
+   "required": [
+    "K",
+    "I",
+    "S",
+    "C"
+   ],
+   "title": "Weights",
+   "type": "object"
+  }
+ },
+ "additionalProperties": false,
+ "properties": {
+  "spec_version": {
+   "const": "1.0",
+   "default": "1.0",
+   "title": "Spec Version",
+   "type": "string"
+  },
+  "meta": {
+   "$ref": "#/$defs/Meta"
+  },
+  "card": {
+   "$ref": "#/$defs/ProfileCard"
+  },
+  "clock": {
+   "$ref": "#/$defs/Clock"
+  },
+  "range": {
+   "$ref": "#/$defs/Range"
+  },
+  "routine": {
+   "$ref": "#/$defs/Routine",
+   "default": {
+    "activities": [],
+    "jobs": [],
+    "twin": null,
+    "background_scan_interval": [
+     20,
+     70
+    ],
+    "friction_on": true
+   }
+  },
+  "truth": {
+   "$ref": "#/$defs/Truth",
+   "default": {
+    "credentials": [],
+    "weaknesses": [],
+    "patch_effects": [],
+    "implants": [],
+    "poisoned_backups": [],
+    "remote_access_mode": {},
+    "attackers": [],
+    "flood": null,
+    "unrelated_outages": []
+   }
+  }
+ },
+ "required": [
+  "meta",
+  "card",
+  "clock",
+  "range"
+ ],
+ "title": "Scenario",
+ "type": "object",
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://bluegym.example/schemas/scenario.v1.schema.json"
+}
