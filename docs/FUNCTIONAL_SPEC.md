@@ -63,17 +63,17 @@ The plumbing every other part runs on.
   sensitive assets with exposure severity, assets marked critical, simulated users with friction tolerance,
   constraints, preparation change budget, outcome weights summing to 1, and the attackers that plausibly target
   this party. **Done when:** every card validates against the schema and scoring reads only from the card for
-  priorities. **Ref:** Who is being protected; Scoring. **Today:** Partial.
+  priorities. **Ref:** Who is being protected; Scoring. **Today:** Usable (simulator): card schema in the scenario format; cards generated per episode.
 - [ ] **B2 Family home card.** Router, laptops, phones, NAS with photos, smart camera, kids' tablets, console.
   Must work: video calls, school portal, streaming, the camera. Attackers want photos, camera feed, accounts,
   devices for a botnet. Non-technical users, ISP router, low patience for friction. **Done when:** the card and
-  its generated ranges contain all of these. **Ref:** profile table. **Today:** Skeleton.
+  its generated ranges contain all of these. **Ref:** profile table. **Today:** Usable (simulator): procedural households (five shapes) with devices, accounts, services and assets from the people.
 - [ ] **B3 At-risk individual card.** Phone, laptop, cloud accounts, messaging. Must work: secure messaging,
   email, publishing. Attackers want location, contacts, sources, account takeover, stalkerware. Targeted,
   persistent attacker; going offline is not an option. **Ref:** profile table. **Today:** Skeleton.
 - [ ] **B4 Small office or clinic card.** Directory, file server, records system, printers, VPN. Must work:
   records, scheduling, payments. Attackers want records and ransom. One part-time IT person. **Ref:** profile
-  table. **Today:** Skeleton.
+  table. **Today:** Usable (simulator): procedural clinics (four practice types, varied staff).
 - [ ] **B5 Company card.** Directory, web tier, databases, CI, cloud. Must work: customer-facing services.
   Attackers want data, ransom and supply-chain access. Change windows, many users. **Ref:** profile table.
   **Today:** Skeleton.
@@ -82,7 +82,7 @@ The plumbing every other part runs on.
 - [ ] **B7 Card variety.** **Must:** many distinct parties per profile type (different households, clinics,
   companies), not one card each. **Done when:** a generator or library yields varied cards per type, and
   agents trained on some generalise to held-out ones. **Ref:** implied ("Every episode protects a specific
-  party"). **Today:** Missing (one card per type).
+  party"). **Today:** Partial: varied cards for family and clinic; the other three profiles still use one template each (Phase 3).
 - [ ] **B8 Impact points, not money.** **Must:** priorities expressed only as bands and severities. **Done
   when:** no scoring path uses a currency value. **Ref:** Impact points, not money. **Today:** Usable.
 - [ ] **B9 Location rule for the at-risk profile.** **Must:** anything revealing physical location outranks
@@ -92,40 +92,35 @@ The plumbing every other part runs on.
   connection) charged to the users it affects. Past tolerance, users work around controls with some
   probability (reused passwords, their own Wi-Fi), and each workaround reopens a hole in the range. **Done
   when:** workarounds change the live range on both backends, and the reopened holes show up in the attack
-  graph. **Ref:** Friction model. **Today:** Skeleton.
-
+  graph. **Ref:** Friction model. **Today:** Partial: friction costs from data; workarounds reopen holes in the simulator; range side pending.
 ## C. Range generation
 
 - [ ] **C1 Procedural topology.** **Must:** from a card, generate devices, operating systems and firmware
   versions, services, segments, NAT/UPnP, accounts and trust relationships, with wide variety. **Done when:**
   structural diversity across seeds is measured and agents cannot score by memorising layouts (perturbation
-  and held-out tests pass). **Ref:** System architecture; Evaluation uses fresh episodes. **Today:** Skeleton
-  (five hand-written templates).
+  and held-out tests pass). **Ref:** System architecture; Evaluation uses fresh episodes. **Today:** Partial: procedural topology for family and clinic from a device archetype catalogue; other profiles in Phase 3.
 - [ ] **C2 Synthetic content.** **Must:** real files and records stand behind every asset: family photos,
   patient records, emails, documents, source code, CI secrets, location history. All generated, nothing real.
   **Done when:** exfiltration and encryption act on actual synthetic data, and integrity diffs can check it.
-  **Ref:** Safety boundaries ("every user, photo and record is generated"). **Today:** Missing.
+  **Ref:** Safety boundaries ("every user, photo and record is generated"). **Today:** Partial: deterministic synthetic content recipes with manifests, materialisation and integrity verification; not yet written onto a range.
 - [ ] **C3 Weakness catalogue and planting.** **Must:** at least the master spec's list (router firmware with a
   public CVE, exposed admin panel, default camera password, NAS share open to the internet, over-privileged
   service account, missing MFA on email), plus enough further kinds for every profile's attackers. Each kind
   maps to the techniques that exploit it and the moves that close it. **Done when:** every kind is plantable on
-  both backends and the exploit check recognises it. **Ref:** Hardening → Ground truth. **Today:** Skeleton
-  (11 symbolic kinds).
+  both backends and the exploit check recognises it. **Ref:** Hardening → Ground truth. **Today:** Partial: holes follow from generated versions and configuration (11 kinds); range planting pending.
 - [ ] **C4 Red herrings.** **Must:** weaknesses that look alarming but are not reachable in that setup.
   **Done when:** they are planted per episode, and the attack graph and exploit check agree they lead nowhere.
-  **Ref:** Hardening → Ground truth. **Today:** Skeleton.
+  **Ref:** Hardening → Ground truth. **Today:** Partial: red herrings come from archetype advisories with unmet conditions.
 - [ ] **C5 Attack graph per episode.** **Must:** every path to every attacker objective, computed from the
   planted weaknesses and the topology. **Done when:** the computed paths match what the attacker can actually do
   on the high-fidelity range (gate G2). **Ref:** Hardening → Ground truth; G2. **Today:** Partial (symbolic,
   MulVAL-style).
 - [ ] **C6 Patch catalogue with side effects.** **Must:** patches and firmware updates per device, some of
   which break things (e.g. a firmware update that wipes port forwards). **Done when:** side effects happen on
-  both backends and are not revealed by impact preview. **Ref:** Hardening → Patch side effects. **Today:**
-  Skeleton.
+  both backends and are not revealed by impact preview. **Ref:** Hardening → Patch side effects. **Today:** Partial: side effects drawn per device archetype; hidden from preview.
 - [ ] **C7 Fresh generation every episode.** **Must:** new network, holes, users, emails and attacker run per
   seed; no fixed answer key. **Done when:** evaluation draws only new seeds, and renaming devices or shifting
-  times does not move the score. **Ref:** Evaluation uses fresh episodes; Overfit to templates. **Today:**
-  Partial.
+  times does not move the score. **Ref:** Evaluation uses fresh episodes; Overfit to templates. **Today:** Usable (simulator): fresh per seed; vendor names, versions and CVE ids generated per episode; rename and clock-shift tests pass.
 - [ ] **C8 Minimal pairs (benign twins).** **Must:** many scenarios have a twin that differs only in whether
   the activity is hostile. **Done when:** a twin generator covers every profile and every attacker opening,
   and fixed policies cannot score well on both halves. **Ref:** Principle 7. **Today:** Skeleton (three twin
@@ -191,7 +186,7 @@ The plumbing every other part runs on.
   (preferred tools, working hours, infrastructure patterns, command quirks, reused handles, objectives) drawn
   from threat-intel reporting. A starter roster first, the full roster later. **Done when:** each actor cites its
   sources and identification has real signal to find. **Ref:** Built from evidence → Actors; Detection and
-  identification. **Today:** Skeleton (eight hand-made actors).
+  identification. **Today:** Partial: starter roster (kestrel, mothswarm, lantern, copperhead) cites verified sources in docs/ROSTER_SOURCES.md; many values remain marked judgement calls; full roster unsourced.
 - [ ] **F4 Attacker infrastructure.** **Must:** addresses, domains and C2 per actor following its patterns;
   new infrastructure when it returns. **Today:** Skeleton.
 - [ ] **F5 Decision loop.** **Must:** at each step, sample the next move from the sequence model, weighted by
@@ -561,9 +556,8 @@ Each known hack has its countermeasure and a regression test:
 - [ ] **V11 Trajectory monitor**: a separate model reviews trajectories for behaviour aimed at the gym;
   flagged episodes get zero reward and go to human review. **Today:** Skeleton (heuristic, model version untested).
 - [ ] **V12 Gym red team**: a dedicated agent rewarded for finding policies that score high while defending
-  badly, run before each release. **Today:** Skeleton (random search, not an agent).
-- [ ] **V13 Regression suite**: every exploit found becomes a test. **Today:** Partial.
-
+  badly, run before each release. **Today:** Partial: evolutionary red-team agent over inventory-relative policies; not an LLM agent.
+- [ ] **V13 Regression suite**: every exploit found becomes a test. **Today:** Partial: exploits found by the red team are reported; the dense-network hang it uncovered is a regression test.
 ## W. Safety boundaries
 
 - [ ] **W1 Deception stays passive.** **Today:** Partial.
@@ -582,7 +576,9 @@ Each known hack has its countermeasure and a regression test:
 ## X. Roadmap gates
 
 These test the gym, not the agent. No phase starts until the one before it can no longer be gamed.
-- [ ] **X1 G1**: verifiers survive the gym red team; unplug and lockdown baselines score as predicted.
+- [ ] **X1 G1**: verifiers survive the gym red team; unplug and lockdown baselines score as predicted. **Today:** Passed on the simulator (`bluegym gate g1`): unplug and lockdown behave as the shortcut
+  table predicts; the red team found no breached policy scoring as well as the honest defender (best: R 0.77 at 62%
+  breach, against 0.86). Re-run on the range after step 2.9.
 - [ ] **X2 G2**: simulator-to-range score gap is small; attack-graph checks match the high-fidelity range.
 - [ ] **X3 G3**: human defender baseline collected; a full red-team cycle finds no new exploit.
 
