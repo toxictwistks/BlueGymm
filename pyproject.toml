@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bluegym"
+version = "0.1.0"
+description = "Blue Gym: a defense training ground for LLMs (fast symbolic simulator)"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+llm = ["anthropic>=0.40"]
+torch = ["torch"]
+dev = ["pytest"]
+
+[project.scripts]
+bluegym = "bluegym.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["bluegym*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
