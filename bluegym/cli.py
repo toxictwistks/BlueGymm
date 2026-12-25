@@ -113,6 +113,11 @@ def cmd_export(a):
     print(f"wrote {len(recs)} step records to {a.out}")
 
 
+def cmd_serve(a):
+    from .server import serve
+    serve(a.store, a.host, a.port, a.scenarios, a.run)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="bluegym")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -163,6 +168,13 @@ def main(argv=None):
     p.add_argument("--profiles", default=None)
     p.add_argument("--out", required=True)
     p.set_defaults(fn=cmd_export)
+    p = sub.add_parser("serve", help="environment server for external harnesses (Olympus)")
+    p.add_argument("--store", required=True, help="run storage root (keep sealed/ unreadable by the harness user)")
+    p.add_argument("--host", default="127.0.0.1")
+    p.add_argument("--port", type=int, default=8765)
+    p.add_argument("--scenarios", default=None, help="directory of *.public.json / *.sealed.json scenario pairs")
+    p.add_argument("--run", default="server")
+    p.set_defaults(fn=cmd_serve)
     a = ap.parse_args(argv)
     a.fn(a)
 

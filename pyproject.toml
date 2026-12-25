@@ -7,12 +7,13 @@ name = "bluegym"
 version = "0.1.0"
 description = "Blue Gym: a defense training ground for LLMs (fast symbolic simulator)"
 requires-python = ">=3.10"
-dependencies = ["pydantic>=2.6", "pyyaml>=6"]
+dependencies = ["pydantic>=2.6", "pyyaml>=6", "jsonschema>=4"]
 
 [project.optional-dependencies]
 llm = ["anthropic>=0.40"]
 torch = ["torch"]
-dev = ["pytest", "jsonschema>=4"]
+dev = ["pytest", "jsonschema>=4", "httpx"]
+server = ["starlette>=0.37", "uvicorn>=0.29", "anyio>=4", "jsonschema>=4"]
 
 [project.scripts]
 bluegym = "bluegym.cli:main"
