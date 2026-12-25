@@ -46,6 +46,7 @@ class ActorCfg(_M):
     clears_logs: float = 0.0
     retries: int = 2
     n_ips: int = 3
+    noise_tolerance: Optional[float] = None   # how much defensive attention it accepts before leaving (0..1)
     profiles: list[str] = []
     sources: list[str] = []            # reporting this parameter set is drawn from (functional spec F3)
 

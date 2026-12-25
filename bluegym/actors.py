@@ -47,6 +47,7 @@ class Actor:
     retries: int = 2
     n_ips: int = 3
     profiles: list[str] = field(default_factory=list)
+    noise_tolerance: Optional[float] = None
     in_roster: bool = True
 
     def describe(self) -> str:

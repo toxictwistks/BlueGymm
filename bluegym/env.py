@@ -133,6 +133,7 @@ class BlueGymEnv:
                              infra, static=static, basic_suspicion=basic, fallbacks=fallbacks, tamper=tamper, prov=prov,
                              injection=inj)
             self.attackers.append(a)
+        self.recon_snapshot = self._recon_snapshot()
         self.benign = BenignEngine(self, random.Random(s.rng_seed + 3), getattr(s, "friction_on", self.tier.friction),
                                    s.twin_plan, plan=getattr(s, "benign_plan", None))
         if s.twin_plan:
@@ -141,6 +142,17 @@ class BlueGymEnv:
         self.carry_notes = (self.cfg.carry or {}).get("notes", "")
         if self.cfg.carry:
             self.oracle.campaign = dict(prior_actor=self.cfg.carry.get("actor"), episode=self.cfg.carry.get("episode"))
+
+    def _recon_snapshot(self) -> dict:
+        """What internet scan databases show about the protected network before preparation (public recon)."""
+        w = self.world
+        snap = {}
+        for h, s in w.internet_exposures():
+            svc = w.hosts[h].services[s]
+            vuln = any(x.kind == "public_cve" and x.host == h and x.service == s and x.cve not in w.hosts[h].fixed_cves
+                       for x in self.weak)
+            snap[(h, s)] = {"login": svc.login, "vulnerable": vuln, "banner": svc.banner, "from_recon": True}
+        return snap
 
     # ------------------------------------------------------------------ context API (for simulators)
     def emit(self, t, source, kind, prov, _tech=None, **f):

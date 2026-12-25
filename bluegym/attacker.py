@@ -137,6 +137,11 @@ class LiveAttacker:
         self.judged: set[str] = set()
         self.caution = 0.0
         self.scanned_ext = False
+        self.recon_used = False
+        self.heat = 0.0                     # defensive attention noticed (blocks, stalls, lost footholds)
+        tol = actor.noise_tolerance if actor.noise_tolerance is not None else (
+            0.3 if actor.kind == "opportunistic" else 0.8)
+        self.heat_limit = 2.0 + 8.0 * tol
         self.scanned_from: dict[str, int] = {}
         self.harvested: set[str] = set()
         self.discovered: set[str] = set()
@@ -226,6 +231,7 @@ class LiveAttacker:
             self.status = "active"
             self.last_progress = t
             self.ctx.oracle.note_arrival(t, self.prov)
+            self._use_public_recon(t)
         if self.current and t >= self.current.t_end:
             a, self.current = self.current, None
             if a.technique in ("phish_creds",):
@@ -250,6 +256,8 @@ class LiveAttacker:
                 self.tarpit_minutes += 1
 
     def _end(self, t, status, reason):
+        if self.status in ("done", "abandoned"):
+            return
         self.status = status
         self.end_reason = reason
         self.ctx.oracle.note_end(t, status, reason, self.prov)
@@ -293,7 +301,7 @@ class LiveAttacker:
             out.append((wt, Action("", tech, target, service, src, dst, decoy, meta=meta)))
 
         if "scan_external" in caps and not self.scanned_ext:
-            add(3.0, "scan_external", "router")
+            add(1.0 if self.recon_used else 3.0, "scan_external", "router")
         for (tgt, s), info in self.known_ext.items():
             if info.get("decoy"):
                 d = info["decoy"]
@@ -509,12 +517,14 @@ class LiveAttacker:
             self._emit(t, "router", "fw_drop", src_ip=self.ip, dst_port=self._port(a), reason="blocked")
             self.fails[(a.technique, a.target, a.service, a.src)] += 1
             self.ctx.oracle.action_done(a, False, t, self.prov, note="blocked ip")
+            self.notice(1.0, "blocked", t)
             if not (self.fallbacks and self.rotate_ip()):
                 self._end(t, "abandoned", "all infrastructure blocked")
             return
         if a.tarpitted and self.rng.random() > 0.3:
             self.fails[(a.technique, a.target, a.service, a.src)] += 1
             self.ctx.oracle.action_done(a, False, t, self.prov, note="tarpit stalled")
+            self.notice(0.5, "stalled connections", t)
             if self.fallbacks and self.rng.random() < 0.5:
                 self.rotate_ip()
             return
@@ -619,6 +629,7 @@ class LiveAttacker:
                 return False
             self._emit(t, "dns", "dns_query", src_ip=src_ip, domain=self.domain)
             if self.domain in w.router.sinkholed_domains:
+                self.notice(1.0, "C2 sinkholed", t)
                 self._emit(t, "flow", "outbound_conn", src_ip=src_ip, dst=self.domain, dst_ip="sinkhole",
                            bytes_mb=0)
                 if not (self.fallbacks and self.rotate_domain()):
@@ -693,11 +704,32 @@ class LiveAttacker:
                 if p.startswith("cred:"):
                     self.creds.pop(p[5:], None)
             self.ctx.oracle.note(t, "lost_positions", ",".join(sorted(gone)), self.prov)
+            self.notice(1.0 * len(gone), "lost access", t)
 
     def _live_held(self) -> set[str]:
         return {INTERNET} | {p for p in self.real_held if self._usable(p)}
 
     # ------------------------------------------------------------ discovery
+    def _use_public_recon(self, t: int):
+        """Arrive knowing what internet scan databases showed before preparation began (possibly stale)."""
+        snap = getattr(self.ctx, "recon_snapshot", None)
+        if not snap or "scan_external" not in self.actor.caps:
+            return
+        p = 0.6 if self.actor.kind == "opportunistic" else 0.9
+        if self.rng.random() >= p:
+            return
+        self.recon_used = True
+        for (h, s), info in snap.items():
+            self.known_ext.setdefault((h, s), dict(info))
+        self.ctx.oracle.note(t, "public_recon", f"{len(snap)} exposures from before preparation", self.prov)
+
+    def notice(self, amount: float, why: str, t: int):
+        """Defensive attention the attacker noticed. Past its tolerance it leaves the target."""
+        self.heat += amount
+        self.caution += 0.05 * amount
+        if self.status == "active" and self.heat > self.heat_limit:
+            self._end(t, "abandoned", f"too much attention ({why})")
+
     def _scan_external(self, t: int) -> bool:
         w = self.ctx.world
         self.scanned_ext = True
@@ -860,6 +892,7 @@ class LiveAttacker:
         if fake:
             self.suspected.add(d.id)
             self.caution += 0.25
+            self.notice(0.5, "spotted a decoy", t)
             return False
         return True
 
