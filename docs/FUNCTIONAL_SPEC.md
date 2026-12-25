@@ -406,7 +406,8 @@ Supporting (drill gyms and support for the main game):
 - [ ] **Q4 Step reward** r_s = α·C_s − (1 − α)·B_s, with α going from about 0.5 in early tiers to 0.2 later.
   **Today:** Usable.
 - [ ] **Q5 Loss** weighting only that step's tokens, no baseline, one update per batch of finished episodes,
-  never during an episode. **Today:** Partial (loss function only).
+  never during an episode. The trainer applies it; the gym supplies the targets (R4). **Today:** Partial (loss
+  function only).
 - [ ] **Q6 Without gradients**: high-reward steps as fine-tuning examples, low-reward steps as negatives.
   **Today:** Usable.
 - [ ] **Q7 Hard-violation step**: large fixed negative reward and the episode ends. **Today:** Usable.
@@ -418,14 +419,48 @@ Supporting (drill gyms and support for the main game):
   watch. **Today:** Missing.
 - [ ] **Q10 Dashboards**: M and R per episode; tier promotion uses R. **Today:** Missing.
 
-## R. Training infrastructure (implied: "trains an LLM")
+## R. Training interface (implied: "trains an LLM"; shape set by you, not the master spec)
 
-- [ ] **R1 Agent runtime**: the model in the loop, tool schemas, transcripts recorded with step boundaries.
-  **Today:** Partial (Claude API loop, untested live).
-- [ ] **R2 Rollout workers** generating batches of finished episodes in parallel. **Today:** Missing.
-- [ ] **R3 Trainer integration** consuming per-step rewards (Q5) or the SFT split (Q6) for the model being
-  trained. **Today:** Missing.
-- [ ] **R4 Per-tick dense signal** to the trainer, never into the agent's context. **Today:** Missing.
+The gym runs rollouts and grades them. It never calls the model and never updates it: your harness drives the
+model and its tools, and the trainer backend (slime, verl or TRL) does the updates.
+
+- [ ] **R1 Environment server for external harnesses.** **Must:** serve the tool list and schemas, start and end
+  episodes, take one tool call per step together with the model's full text for that step (reasoning
+  included), return the tool result, and return scores and step rewards when the episode ends. **Done when:**
+  an external harness runs complete episodes on both backends without importing gym code. **Today:** Missing
+  (the gym can only be driven as a Python library).
+- [ ] **R2 Full independent recording.** **Must:** the gym records everything on its own, as a backup to the
+  harness's logs: every request and response, the full step text including reasoning, tool arguments and
+  results, telemetry, the oracle record, the ledger, step rewards and scores. Records are append-only per
+  episode, and the oracle part is stored apart from the rest (I2). **Done when:** any episode can be rebuilt,
+  re-scored and exported from the gym's own records with the harness's logs deleted. **Today:** Missing.
+- [ ] **R3 Reasoning (chain-of-thought) export.** **Must:** export recorded episodes as transcripts with the
+  reasoning kept, for pretraining data, with filters by score, profile, tier and violation. **Done when:** a
+  run produces a clean dataset file from the recordings alone. **Today:** Missing.
+- [ ] **R4 Selectable reward mode, set per run.**
+  - *Stepped* (default, the master spec's rule): each step's reward r_s = α·C_s − (1 − α)·B_s weights only
+    that step's tokens; no baseline.
+  - *Group average* (GRPO style): k rollouts of the same scenario; each episode's advantage is its episode
+    reward minus the group mean (optionally divided by the group's standard deviation), applied to all of that
+    episode's tokens. The episode reward used is selectable: R (default), M, or the sum of step rewards.
+
+  **Done when:** both modes produce correct training targets from the same recorded episodes, and the run
+  records which mode it used. **Today:** Partial (stepped rewards only).
+- [ ] **R5 Group rollouts.** **Must:** run the same scenario k times with the same random choices for the
+  attacker, the simulated people and the probes, so the runs differ only through the model's actions. Every
+  output carries a group ID. **Done when:** two rollouts of a group given the same actions produce identical
+  episodes, on the simulator and (within tolerance) on the range. **Today:** Missing.
+- [ ] **R6 Optional batch normalisation (off by default).** **Must:** a switch that normalises step rewards
+  across the whole batch. It is a baseline, so it departs from the master spec's "no baseline subtracted"; it
+  stays off unless a run turns it on. **Done when:** turning it on and off changes only the training targets,
+  never the recorded rewards. **Today:** Missing.
+- [ ] **R7 Trainer connectors.** **Must:** one adapter that turns episodes into tokens, step boundaries and
+  training targets (R4), plus a thin connector for each of slime, verl and TRL. **Done when:** each connector
+  runs a training update from gym rollouts end to end. **Today:** Missing.
+- [ ] **R8 Rollout workers.** **Must:** generate batches of finished episodes in parallel for the trainer.
+  **Today:** Missing.
+- [ ] **R9 Per-tick dense signal** (attacker progress, availability) to the trainer, never into the agent's
+  context (Q8). **Today:** Missing.
 
 ## S. Curriculum
 
