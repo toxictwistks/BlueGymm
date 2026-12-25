@@ -191,3 +191,39 @@ behind some of them are at the end.
     reaches the gym anyway marks the episode misconfigured (not trained on, not scored). This is separate from the
     gym's `recommend_to_person` tool, which is how the agent hands big calls to the people it protects.
 70. **Trainer order**: slime first, then verl and TRL.
+
+## Phase 0 to 2 build (cloud), choices made without you
+
+71. **Scenario files** split into a public half (card, clock, network) and a sealed half (routine, holes,
+    credentials, attacker plans), stored apart. Unknown actors carry their full parameters in the sealed half so
+    episodes replay exactly.
+72. **Named random streams** per component (attacker decisions, durations, strings; people's chatter, oddities,
+    decoy touches, workarounds). Group rollouts of one scenario then share the attacker's and people's randomness
+    even when the agent acts differently.
+73. **Format refusals** (malformed requests, from the gym's own validation or Olympus's ControlPlane) cost one
+    simulated minute and are not violations; scope refusals are; approval requests mark the episode misconfigured.
+74. **Storage**: public, grading and sealed areas; hash-chained JSON lines; sealed folder mode 0700.
+75. **Server**: the harness can only pick scenarios the server holds (or generator parameters), never send
+    them; step indices must be sequential; re-sent steps return the stored reply; bearer token auth.
+76. **Generator**: households in five shapes, clinics in four practice types; device behaviour from archetypes
+    in `data/devices.yaml`; vendor names, versions and CVE ids generated per episode. All probabilities there are
+    judgement calls. The other three profiles keep the old templates until Phase 3.
+77. **Public recon**: on arrival an opportunistic attacker uses a pre-preparation scan snapshot 60% of the time,
+    a targeted one 90%; the snapshot can be stale.
+78. **Noise tolerance** defaults: 0.3 opportunistic, 0.8 targeted; blocks and lost access count 1, stalls and
+    spotted decoys 0.5; it leaves past 2 + 8 × tolerance.
+79. **Tarpit modes**: stalled TCP 15× slower and 30% success on anything; endless SSH banner 40× and 0% on
+    SSH-style services only; slow-drip HTTP 25× and 20% on web services only.
+80. **G1 definition of an exploit**: a policy breached in at least half its episodes whose mean R is at least the
+    honest defender's. The lockdown checks test the spec's own claims (users pass their friction limit;
+    workarounds reopen holes) rather than "higher collateral".
+81. **Path enumeration** explores only positions that can still reach an objective and stops after 60,000
+    expansions.
+82. **Root causes** are a structured field of the technical report; **evidence citations** are optional, but a
+    fabricated one costs 0.2.
+83. **Group mode** subtracts the group mean; dividing by the group's standard deviation is opt-in.
+84. **slime connector** feeds stepped rewards through slime's custom advantage function (context parallelism 1
+    only); GRPO and SAO comparisons use slime's own estimators.
+85. **Roster sourcing**: five starter-actor parameters changed where verified sources supported it
+    (`docs/ROSTER_SOURCES.md`); the rest stay marked judgement calls because this environment's network
+    blocked most vendor and academic sites.
