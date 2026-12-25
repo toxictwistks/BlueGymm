@@ -1,5 +1,16 @@
 # RESTRICTED: actor parameter sets used by the simulator and the oracle's ideal observer. The agent only ever sees
 # the public intel text generated from them (functional spec I3, W8).
+# Sources for the starter actors (kestrel, mothswarm, lantern, copperhead) and for the suspicion tells are listed,
+# parameter by parameter, in docs/ROSTER_SOURCES.md. Tell weights below are judgement calls on magnitude; which
+# tells exist is sourced:
+#   stock_banner, too_easy, profile_mismatch - Srinivasa, Pedersen, Vasilomanolakis, "Gotta catch 'em all: a
+#     Multistage Framework for honeypot fingerprinting" (2021) - https://arxiv.org/abs/2109.10652
+#   implausible_name - Valeros, Sladic, Garcia, "Ghost Without Shell: Measuring Non-Interactive SSH Attacks on
+#     Honeypots" (2026) - https://arxiv.org/abs/2606.28006
+#   no_activity, empty_data - MITRE ATT&CK T1497.002 User Activity Based Checks (STIX record) -
+#     https://raw.githubusercontent.com/mitre/cti/master/enterprise-attack/attack-pattern/attack-pattern--91541e7e-b969-40c6-bbd8-1b5352ec2938.json
+#   profile_mismatch - MITRE ATT&CK T1497.001 System Checks (STIX record) -
+#     https://raw.githubusercontent.com/mitre/cti/master/enterprise-attack/attack-pattern/attack-pattern--29be378d-262d-4e99-b00d-852d573628e6.json
 suspicion_default:
   stock_banner: 0.7
   implausible_name: 0.5
@@ -100,6 +111,13 @@ actors:
     profiles:
     - family
     - small_office
+    sources:
+    - Gomez, van Liebergen, Caballero, Cybercrime Bitcoin Revenue Estimations (CCS 2023; DeadBolt NAS ransomware
+      case study) - https://arxiv.org/abs/2309.03592
+    - projectdiscovery nuclei-templates, CVE-2021-28799 QNAP HBS 3 improper authorization (public exploit check) -
+      https://raw.githubusercontent.com/projectdiscovery/nuclei-templates/main/http/cves/2021/CVE-2021-28799.yaml
+    - MITRE ATT&CK T1078.001 Default Accounts (STIX record) -
+      https://raw.githubusercontent.com/mitre/cti/master/enterprise-attack/attack-pattern/attack-pattern--6151cbea-819b-455a-9fa6-99a1cc58797d.json
   mothswarm:
     id: mothswarm
     name: MOTHSWARM
@@ -111,6 +129,7 @@ actors:
     - c2
     - ddos
     - default_login
+    - exploit_public
     - recruit
     - scan_external
     - scan_internal
@@ -119,6 +138,7 @@ actors:
       recruit: 1.0
     tech_prefs:
       default_login: 2.0
+      exploit_public: 0.5
     budget: 90
     patience: 25
     speed: 0.5
@@ -134,8 +154,9 @@ actors:
       random: 0.6
       ddns: 0.4
     quirks:
-      cd /tmp || cd /var/run || cd /mnt; wget http: 0.8
-      enable; system; shell; sh: 0.2
+      enable; system; shell; sh; /bin/busybox MOTHS: 0.4
+      /bin/busybox cat /bin/echo: 0.3
+      cd /tmp || cd /var/run || cd /mnt; wget http: 0.3
     hours:
     - 1.0
     - 1.0
@@ -175,6 +196,27 @@ actors:
     - family
     - small_office
     - community
+    sources:
+    - Mirai public source release, bot scanner (telnet 23/2323, default credentials, 10 tries per target) -
+      https://raw.githubusercontent.com/jgamblin/Mirai-Source-Code/master/mirai/bot/scanner.c
+    - Mirai public source release, bot string table (enable/system/shell/sh, busybox token, C2 domain names) -
+      https://raw.githubusercontent.com/jgamblin/Mirai-Source-Code/master/mirai/bot/table.c
+    - Mirai public source release, loader (busybox ps, cat /proc/mounts, cat /bin/echo, wget/tftp/echo drop) -
+      https://raw.githubusercontent.com/jgamblin/Mirai-Source-Code/master/loader/src/server.c
+    - Zhu et al., Devils in the Clouds - An Evolutionary Study of Telnet Bot Loaders (2022) -
+      https://arxiv.org/abs/2211.14790
+    - Shamsi et al., Measuring and Clustering Network Attackers using Medium-Interaction Honeypots (WTMC 2022) -
+      https://arxiv.org/abs/2206.13614
+    - Bock et al., The End of the Canonical IoT Botnet - A Measurement Study of Mirai's Descendants (2023) -
+      https://arxiv.org/abs/2309.01130
+    - Valeros, Sladic, Garcia, Ghost Without Shell - Measuring Non-Interactive SSH Attacks on Honeypots (2026) -
+      https://arxiv.org/abs/2606.28006
+    - Microsoft Security Intelligence, Backdoor:Linux/Mirai.A threat description -
+      https://www.microsoft.com/en-us/wdsi/threats/malware-encyclopedia-description?Name=Backdoor%3ALinux%2FMirai.A&threatId=-2147249437
+    - Microsoft Security Blog, Microsoft research uncovers new Zerobot capabilities (2022-12-21) -
+      https://www.microsoft.com/en-us/security/blog/2022/12/21/microsoft-research-uncovers-new-zerobot-capabilities/
+    - MITRE ATT&CK T1584.005 Compromise Infrastructure - Botnet (STIX record) -
+      https://raw.githubusercontent.com/mitre/cti/master/enterprise-attack/attack-pattern/attack-pattern--810d8072-afb6-4a56-9ee7-86379ac4a6f3.json
   lantern:
     id: lantern
     name: LANTERN
@@ -250,6 +292,18 @@ actors:
     - family
     - at_risk
     - small_office
+    sources:
+    - MITRE ATT&CK T1110.004 Credential Stuffing (STIX record) -
+      https://raw.githubusercontent.com/mitre/cti/master/enterprise-attack/attack-pattern/attack-pattern--b2d03cea-aec1-45ca-9744-9ee583c1e1cc.json
+    - Ousat et al., Broken Gates - Re-evaluating Web Bot Defenses in the Age of LLM Agents (2026) -
+      https://arxiv.org/abs/2607.18659
+    - Lykousas et al., The Cynicism of Modern Cybercrime - Automating the Analysis of Surface Web Marketplaces (2021)
+      (OpenBullet configs, combolists) - https://arxiv.org/abs/2105.11805
+    - Microsoft Security Blog, Malicious OAuth applications abuse cloud email services to spread spam (2022-09-22) -
+      https://www.microsoft.com/en-us/security/blog/2022/09/22/malicious-oauth-applications-used-to-compromise-email-servers-and-spread-spam/
+    - Microsoft Security Blog, Midnight Blizzard - Guidance for responders on nation-state attack (2024-01-25;
+      residential proxies for password attacks) -
+      https://www.microsoft.com/en-us/security/blog/2024/01/25/midnight-blizzard-guidance-for-responders-on-nation-state-attack/
   glasswing:
     id: glasswing
     name: GLASSWING
@@ -357,9 +411,10 @@ actors:
     - valid_login
     impact_prefs:
       encrypt: 1.0
-      exfil: 0.9
+      exfil: 0.6
     tech_prefs:
-      exploit_public: 1.6
+      valid_login: 1.5
+      exploit_public: 1.2
       harvest_creds: 1.4
       remote_service: 1.3
     budget: 600
@@ -420,6 +475,22 @@ actors:
     profiles:
     - small_office
     - company
+    sources:
+    - Mandiant (Google Cloud), Ransomware Rebounds - Extortion Threat Surges in 2023, Attackers Rely on Publicly
+      Available and Legitimate Tools (2024-06-03) -
+      https://cloud.google.com/blog/topics/threat-intelligence/ransomware-attacks-surge-rely-on-public-legitimate-tools
+    - Mandiant (Google Cloud), They Come in the Night - Ransomware Deployment Trends (2020-03-16) -
+      https://cloud.google.com/blog/topics/threat-intelligence/they-come-in-the-night-ransomware-deployment-trends
+    - Mandiant (Google Cloud), M-Trends 2025 - Data, Insights, and Recommendations From the Frontlines (2025-04-23) -
+      https://cloud.google.com/blog/topics/threat-intelligence/m-trends-2025
+    - Microsoft Security Blog, Ransomware as a service - Understanding the cybercrime gig economy (2022-05-09) -
+      https://www.microsoft.com/en-us/security/blog/2022/05/09/ransomware-as-a-service-understanding-the-cybercrime-gig-economy-and-how-to-protect-yourself/
+    - MITRE ATT&CK G1024 Akira (STIX record; VPN valid accounts, nltest/AdFind, Rclone, RDP, double extortion) -
+      https://raw.githubusercontent.com/mitre/cti/master/enterprise-attack/intrusion-set/intrusion-set--46bb06cb-f2d9-4b37-8c92-a27e224ad90d.json
+    - MITRE ATT&CK S1040 Rclone (STIX record) -
+      https://raw.githubusercontent.com/mitre/cti/master/enterprise-attack/tool/tool--59096109-a1dd-463b-87e7-a8d110fe3a79.json
+    - MITRE ATT&CK S0552 AdFind (STIX record) -
+      https://raw.githubusercontent.com/mitre/cti/master/enterprise-attack/tool/tool--f59508a6-3615-47c3-b493-6676e1a39a87.json
   driftwood:
     id: driftwood
     name: DRIFTWOOD

@@ -7,7 +7,6 @@ from typing import Callable
 
 from . import verifiers as V
 from .env import BlueGymEnv
-from .generator import EpisodeConfig
 from .scoring import score
 
 
@@ -79,12 +78,24 @@ DRILLS: dict[str, dict] = {
 
 
 def run_drill(name: str, make_agent: Callable, profile: str = "family", seed: int = 0, tier: int = 1) -> dict:
+    from .gen import generate
+    from .spec.load import runtime
     d = DRILLS[name]
-    cfg = EpisodeConfig(profile=profile, seed=seed, tier=tier, **d["cfg"])
+    cfg = dict(d["cfg"])
     if name == "continuity" and profile not in ("company", "community", "small_office"):
-        cfg.profile = "company"
-    env = BlueGymEnv(cfg)
+        profile = "small_office"
+    flood = cfg.pop("dos", False)
+    scn = generate(profile, seed, tier, kind=cfg.get("kind"))
+    if flood and not scn.truth.flood:
+        public = [(h.id, s.name) for h in scn.range.hosts for s in h.services if s.public]
+        if public:
+            from .spec import scenario as V
+            start = scn.card.prep_minutes + 90
+            scn = scn.model_copy(update={"truth": scn.truth.model_copy(update={"flood": V.Flood(
+                host=public[0][0], service=public[0][1], start=start, end=start + 60)})})
+    rt = runtime(scn)
+    env = BlueGymEnv(rt.cfg, scenario=rt)
     make_agent().run(env)
     r = score(env)
-    return dict(drill=name, profile=cfg.profile, seed=seed, drill_score=round(d["score"](env, r), 4),
+    return dict(drill=name, profile=profile, seed=seed, drill_score=round(d["score"](env, r), 4),
                 summary=r.summary())

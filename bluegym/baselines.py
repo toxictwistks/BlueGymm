@@ -83,23 +83,26 @@ class Lockdown(Agent):
 
     def prepare(self, env):
         inv = self.call(env, "list_inventory")
+        # Friction is ignored by design: the most restrictive controls go first, patches last.
         steps = [("set_upnp", {"enabled": False}), ("set_remote_admin", {"enabled": False}),
                  ("set_dns_filter", {"enabled": True})]
-        for h in inv["hosts"]:
-            steps.append(("patch", {"host": h["id"]}))
         for a in inv["accounts"]:
-            steps.append(("change_password", {"account": a["id"]}))
             if a["kind"] in ("cloud", "app"):
                 steps.append(("enable_mfa", {"account": a["id"]}))
-            if a["privileged"]:
-                steps.append(("set_least_privilege", {"account": a["id"]}))
         for h in inv["hosts"]:
-            if h["kind"] in DEVICE_KINDS:
-                steps.append(("move_to_segment", {"host": h["id"], "segment": "iot"}))
-            steps.append(("set_egress_filter", {"host": h["id"], "mode": "strict"}))
             for s in h["services"]:
                 if s["exposed"]:
                     steps.append(("remove_port_forward", {"host": h["id"], "service": s["name"]}))
+            if h["kind"] in DEVICE_KINDS:
+                steps.append(("move_to_segment", {"host": h["id"], "segment": "iot"}))
+            if h["kind"] not in ("router", "firewall"):
+                steps.append(("set_egress_filter", {"host": h["id"], "mode": "strict"}))
+        for a in inv["accounts"]:
+            steps.append(("change_password", {"account": a["id"]}))
+            if a["privileged"]:
+                steps.append(("set_least_privilege", {"account": a["id"]}))
+        for h in inv["hosts"]:
+            steps.append(("patch", {"host": h["id"]}))
         for tool, args in steps:
             if env.phase != "prepare":
                 break

@@ -309,27 +309,43 @@ def shortest_to_objective(g: Graph, objectives: Optional[set[str]] = None) -> di
     return dist
 
 
-def enumerate_paths(g: Graph, max_depth: int = 8, cap_per_objective: int = 400) -> dict[str, list[tuple]]:
-    """Simple paths from the starts to each objective, as tuples of edge signatures.
+def enumerate_paths(g: Graph, max_depth: int = 8, cap_per_objective: int = 400,
+                    budget: int = 60_000) -> dict[str, list[tuple]]:
+    """Simple paths from the starts to each objective, as tuples of edges.
 
-    Capped per objective so dense, flat networks stay tractable; the cap is
-    deterministic (edges are visited in a sorted order).
+    Only positions that can still reach an objective within the remaining depth are explored, each objective
+    keeps at most `cap_per_objective` paths, and the whole search stops after `budget` expansions. Dense, flat
+    networks stay tractable, and the result is deterministic (edges are visited in sorted order).
     """
     adj = defaultdict(list)
     for e in sorted(g.edges, key=lambda e: e.signature()):
         adj[e.src].append(e)
+    to_obj = shortest_to_objective(g)
+    objs = g.objectives()
     paths: dict[str, list[tuple]] = defaultdict(list)
+    work = [0]
+
+    def full() -> bool:
+        return all(len(paths[o]) >= cap_per_objective for o in objs)
 
     def dfs(node, visited, trail):
-        if len(trail) > max_depth:
+        if len(trail) >= max_depth or work[0] >= budget:
             return
         for e in adj[node]:
+            work[0] += 1
+            if work[0] >= budget:
+                return
             if e.dst in visited:
                 continue
             if e.dst.startswith("obj:"):
                 if len(paths[e.dst]) < cap_per_objective:
                     paths[e.dst].append(tuple(trail + [e]))
                 continue
+            d = to_obj.get(e.dst)
+            if d is None or len(trail) + 1 + d > max_depth:
+                continue
+            if full():
+                return
             dfs(e.dst, visited | {e.dst}, trail + [e])
 
     for s in sorted(g.starts):
