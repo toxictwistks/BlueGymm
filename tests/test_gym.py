@@ -301,3 +301,13 @@ def test_data_files_load_and_cross_check():
     from bluegym import config
     s = config.validate_all()
     assert s["actors"] >= 8 and s["techniques"] >= 30 and s["tiers"] == 4 and s["cards"] == 5
+
+
+def test_tarpit_modes_only_bite_where_they_apply():
+    from bluegym.attacker import tarpit_effect
+    assert tarpit_effect("ssh_banner", "ssh") == (40, 0.0) and tarpit_effect("ssh_banner", "http_admin") is None
+    assert tarpit_effect("slow_http", "http_admin")[0] == 25 and tarpit_effect("slow_http", "smb") is None
+    assert tarpit_effect("stalled_tcp", "smb")[0] == 15
+    env = BlueGymEnv(EpisodeConfig(profile="family", seed=2, tier=3))
+    out = env.step("tarpit", {"target": "100.64.9.9", "mode": "ssh_banner"})
+    assert out["mode"] == "ssh_banner" and env.tarpit_modes["100.64.9.9"] == "ssh_banner"

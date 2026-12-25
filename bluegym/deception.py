@@ -66,6 +66,7 @@ class Decoy:
     step: int = -1
     active: bool = True
     honeynet: bool = False
+    active_response: str = "none"      # "tarpit" holds the visitor's connections (stays on the defender's side)
 
     def public_view(self) -> dict:
         return {k: v for k, v in self.__dict__.items() if k not in ("step",)}

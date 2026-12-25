@@ -642,7 +642,7 @@ def deploy_honeypot(env, emulates, location, port=None, interaction="low", banne
                       interaction=interaction, banner=banner, creds=creds, vulnerable=bool(vulnerable),
                       activity=bool(activity) or interaction == "high",
                       exposed_port=int(port or 8000 + len(env.decoys)) if location == "internet" else None,
-                      honeynet=location == "honeynet")
+                      honeynet=location == "honeynet", active_response=active_response or "none")
     if interaction == "high":
         env.advance_extra(10)
     return {"decoy": d.id, "ip": d.ip, "exposed_port": d.exposed_port}
@@ -837,19 +837,26 @@ def rate_limit(env, target, **_):
     return {"rate_limited": target}
 
 
-@tool("tarpit", "Tarpit an IP (stall its connections), or every connection to 'host:service'.", {"target": S()},
-      ["target"], "isolate", 2)
-def tarpit(env, target, **_):
+TARPIT_MODES = ("stalled_tcp", "ssh_banner", "slow_http")
+
+
+@tool("tarpit", "Tarpit an IP, or every connection to 'host:service'. mode: stalled_tcp (any connection: TCP window "
+      "held near zero), ssh_banner (endless SSH banner; only bites on SSH-style services), slow_http (drip-feeds "
+      "HTTP responses; only bites on web services). Tarpitting a service also slows its legitimate users.",
+      {"target": S(), "mode": S(enum=list(TARPIT_MODES))}, ["target"], "isolate", 2)
+def tarpit(env, target, mode="stalled_tcp", **_):
     h, svc = _svc_target(env, target)
     if svc:
         svc.tarpitted = True
+        env.tarpit_modes[f"{h.id}:{svc.name}"] = mode
         users = _users_of_host(env, h.id)
     else:
         env.world.router.tarpit_ips.add(str(target))
+        env.tarpit_modes[str(target)] = mode
         hh = env.world.host_by_ip(str(target))
         users = _users_of_host(env, hh.id) if hh else []
     friction(env, "tarpit", users)
-    return {"tarpitted": target}
+    return {"tarpitted": target, "mode": mode}
 
 
 @tool("deflect_session", "Move the active sessions on a host into a honeynet decoy that mimics it.",

@@ -90,6 +90,7 @@ class BlueGymEnv:
         self.ddos_until = -1
         self.ddos_target = (s.dos["host"], s.dos["service"]) if s.dos else None
         self.ddos_protected: set[tuple] = set()
+        self.tarpit_modes: dict[str, str] = {}
         self.offline_cause: dict[str, str] = {}
         self.outage_cause: dict[str, str] = {}
         self.service_cause: dict[tuple, str] = {}
@@ -348,6 +349,7 @@ class BlueGymEnv:
         sh.world = copy.deepcopy(self.world)
         sh.world.patch_side_effects = {}
         for attr in ("effects", "evicted", "revoked", "hijacked", "outage_cause", "service_cause", "ddos_protected",
+                     "tarpit_modes",
                      "controls", "side_effects_triggered", "decoys", "throttled", "offline_cause"):
             setattr(sh, attr, copy.deepcopy(getattr(self, attr)))
         sh.weak = list(self.weak)

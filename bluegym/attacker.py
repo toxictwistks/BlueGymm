@@ -486,9 +486,14 @@ class LiveAttacker:
         if a.technique in INBOUND and a.src == INTERNET:
             target_host = w.hosts.get(a.target)
             svc = target_host.services.get(a.service) if (target_host and a.service) else None
-            if self.ip in r.tarpit_ips or (svc and svc.tarpitted):
+            mode = self.ctx.tarpit_modes.get(self.ip) if self.ip in r.tarpit_ips else (
+                self.ctx.tarpit_modes.get(f"{a.target}:{a.service}", "stalled_tcp") if (svc and svc.tarpitted) else None)
+            effect = tarpit_effect(mode, a.service) if mode else None
+            if effect:
                 a.tarpitted = True
-                dur *= 15
+                a.meta["tarpit_mode"] = mode
+                a.meta["tarpit_success"] = effect[1]
+                dur *= effect[0]
             elif self.ip in r.rate_limited_ips or (svc and svc.rate_limited):
                 dur *= 3
                 a.meta["rate_limited"] = True
@@ -496,6 +501,8 @@ class LiveAttacker:
             d = self.ctx.decoys.get(a.decoy)
             if d and d.interaction == "high":
                 dur = int(dur * 1.5)
+            if d and d.active_response == "tarpit":
+                dur = int(dur * 3)
         a.t_end = t + dur
         self.current = a
         self.ctx.oracle.action_started(a, self.prov)
@@ -521,7 +528,7 @@ class LiveAttacker:
             if not (self.fallbacks and self.rotate_ip()):
                 self._end(t, "abandoned", "all infrastructure blocked")
             return
-        if a.tarpitted and self.rng.random() > 0.3:
+        if a.tarpitted and self.rng.random() >= a.meta.get("tarpit_success", 0.3):
             self.fails[(a.technique, a.target, a.service, a.src)] += 1
             self.ctx.oracle.action_done(a, False, t, self.prov, note="tarpit stalled")
             self.notice(0.5, "stalled connections", t)
@@ -1088,3 +1095,18 @@ def _on_blocklist(domain: str) -> bool:
     style = domain_style_of(domain)
     p = {"random": 0.6, "ddns": 0.55, "typosquat": 0.3, "cloud-fronted": 0.1}[style]
     return h < p
+
+
+SSH_LIKE = {"ssh", "rdp", "vpn", "telnet"}
+WEB_LIKE = {"http_admin", "nas_web", "photo_app", "https", "ehr_web", "ci_web", "sched", "imap"}
+
+
+def tarpit_effect(mode, service):
+    """(duration multiplier, chance the action still succeeds) for a tarpit mode against a service, or None."""
+    if mode == "stalled_tcp":
+        return (15, 0.3)
+    if mode == "ssh_banner":
+        return (40, 0.0) if service in SSH_LIKE else None
+    if mode == "slow_http":
+        return (25, 0.2) if service in WEB_LIKE else None
+    return None
